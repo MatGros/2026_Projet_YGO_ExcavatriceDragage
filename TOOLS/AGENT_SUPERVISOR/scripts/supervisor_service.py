@@ -865,15 +865,15 @@ ORCHESTRATOR_JUDGE_NOTICE = (
 
 
 def is_orchestrator_session(session) -> bool:
-    """T429 M15/R17 : session de coordination = alias T000-*/TORC-* ou tache liee T000/TORC.
-    R29/T427-CC02 (2026-11-17) : TORC est un orchestrateur HORS catalogue — il doit recevoir
-    la notice de coordination et entrer dans la detection de conflits comme T000."""
+    """Orchestrateur = alias TORC-* ou tache liee TORC, et RIEN d'autre.
+    Regle exploitant 2026-11-28 : T000 est une TACHE PROVISOIRE (deviendra une vraie tache
+    ou non), JAMAIS un orchestrateur. Le seul orchestrateur est TORC. (L'ancienne regle
+    T429 M15/R17 du 2026-11-15 visait T000-CC10, renomme depuis TORC-CC10.)"""
     if not isinstance(session, dict):
         return False
     alias = str(session.get("alias") or "").upper()
     task = str(session.get("task_id") or "").upper()
-    return (alias.startswith(("T000", "TORC")) or task in ("T000", "TORC")
-            or task.startswith("TORC-"))
+    return alias.startswith("TORC") or task == "TORC" or task.startswith("TORC-")
 
 
 _CONTRACT_CRITICITY_CACHE = {}
@@ -3284,7 +3284,7 @@ class Supervisor:
             if next((a for a in session["alerts"] if a.get("fingerprint") == fingerprint), None):
                 continue
             me = names[str(session["id"])]
-            text = (me + " et " + ", ".join(others) + " : deux orchestrateurs actifs (T000-*/TORC-*) sont "
+            text = (me + " et " + ", ".join(others) + " : deux orchestrateurs actifs (TORC-*) sont "
                     "actives simultanement. Le projet designe UN coordinateur a la fois : remettre un "
                     "des deux perimetres et transmettre l etat.")
             alert = dict(id=fingerprint[:24], fingerprint=fingerprint, model="service",

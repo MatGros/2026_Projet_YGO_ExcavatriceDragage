@@ -30,7 +30,9 @@ from connect_session import populate_mission_from_contract  # noqa: E402
 def test_torc_est_coordination():
     """Constat 2 de T427 : is_orchestrator_session("TORC-CC10") == True (etait False)."""
     assert is_orchestrator_session({"alias": "TORC-CC10"}) is True
-    assert is_orchestrator_session({"alias": "T000-CC10"}) is True
+    # Regle exploitant 2026-11-28 : T000 = tache provisoire, JAMAIS orchestrateur.
+    assert is_orchestrator_session({"alias": "T000-CC10"}) is False
+    assert is_orchestrator_session({"alias": "T000-CC11", "task_id": "T000"}) is False
     assert is_orchestrator_session({"alias": "TORC-CC10", "task_id": "TORC"}) is True
     assert is_orchestrator_session({"alias": "T432-CDX02"}) is False
 

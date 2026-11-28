@@ -203,7 +203,9 @@ def populate_mission_from_contract(base_url: str, token: str, assignment_id: str
         # T000/TORC : l'outil CONNAIT le contrat de gouvernance d'un orchestrateur
         # (les 5 criteres de la notice COORDINATION_JUDGE_NOTICE) -> template rempli,
         # non vide, ajustable par l'exploitant. Sans contrat par conception.
-        if task_ref.strip().upper().startswith(("T000", "TORC")):
+        # Regle exploitant 2026-11-28 : seul TORC est orchestrateur ; T000 = tache provisoire
+        # (fiche generique "N/A" de la branche else, jamais le template orchestrateur).
+        if task_ref.strip().upper().startswith("TORC"):
             structure = {
                 "subject": task_raw.strip(),
                 "task_ref": task_ref.strip(),

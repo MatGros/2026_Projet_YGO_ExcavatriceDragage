@@ -1277,7 +1277,7 @@ def test_actor_conflict_finding_for_duplicated_active_actor(tmp_path, monkeypatc
         svc._detect_actor_conflicts()
         assert sum(1 for a in s1['alerts'] if a['category'] == 'actor_conflict') == 1, 'idempotent'
         # coordination : pas de doublon d'acteur (coordination_conflict couvre)
-        s3 = dict(id='sid-cc', enabled=True, state='active', alias='T000-CC12', task_id='T000',
+        s3 = dict(id='sid-cc', enabled=True, state='active', alias='TORC-CC12', task_id='TORC',
                   native_id='native3', alerts=[], events=[], version=0)
         s4 = dict(id='sid-cc2', enabled=True, state='active', alias='T001-CC12', task_id='T001',
                   native_id='native4', alerts=[], events=[], version=0)
@@ -1407,7 +1407,7 @@ def test_coordination_session_judge_notice_only_for_t000(tmp_path, monkeypatch):
         write(source, 'user', 'message normal T429')
         wait(lambda: len(observed) >= 1)
         assert 'SESSION DE COORDINATION' not in json.dumps(observed[0], ensure_ascii=False)
-        session['task_id'] = 'T000'
+        session['task_id'] = 'TORC'
         write(source, 'user', 'message coordination T000')
         wait(lambda: len(observed) >= 2)
         assert 'SESSION DE COORDINATION' in json.dumps(observed[-1], ensure_ascii=False)
@@ -1424,9 +1424,9 @@ def test_two_active_coordination_sessions_raise_one_finding(tmp_path, monkeypatc
     svc, _source, sid = service(tmp_path)
     try:
         s1 = svc.sessions[sid]
-        s1.update(task_id='T000', alias='T000-CC10', alerts=[], enabled=True, state='active',
+        s1.update(task_id='TORC', alias='TORC-CC10', alerts=[], enabled=True, state='active',
                   mission_structure=dict(primary_goal='c', criteria='c', scope_permissions='c'))
-        fake = dict(id='sid2', enabled=True, state='active', alias='T000-CC11', task_id='T000',
+        fake = dict(id='sid2', enabled=True, state='active', alias='TORC-CC11', task_id='TORC',
                     native_id='native2', alerts=[], events=[], version=0,
                     mission_structure=dict(primary_goal='c', criteria='c', scope_permissions='c'))
         svc.sessions['sid2'] = fake
@@ -1454,7 +1454,7 @@ def test_mission_cadrage_socle_defaut_coordination_jamais_sans_objectif(tmp_path
     try:
         s1 = svc.sessions[sid]
         s1.update(enabled=True, state='active', alerts=[], mission_structure={})
-        s2 = dict(id='sid-coord', enabled=True, state='active', alias='T000-CDX02', task_id='T000',
+        s2 = dict(id='sid-coord', enabled=True, state='active', alias='TORC-CDX02', task_id='TORC',
                   native_id='native-cdx', alerts=[], events=[], version=0, mission_structure={})
         svc.sessions['sid-coord'] = s2
         svc._detect_mission_cadrage()
@@ -1485,7 +1485,7 @@ def test_mission_cadrage_partiel_complete_par_le_socle(tmp_path, monkeypatch):
     svc, _source, sid = service(tmp_path)
     try:
         s1 = svc.sessions[sid]
-        s1.update(enabled=True, state='active', alias='T000-CC10', task_id='T000',
+        s1.update(enabled=True, state='active', alias='TORC-CC10', task_id='TORC',
                   alerts=[], mission_structure={'primary_goal': 'Cadrer la session'})
         svc._detect_mission_cadrage()
         fiche = s1['mission_structure']
