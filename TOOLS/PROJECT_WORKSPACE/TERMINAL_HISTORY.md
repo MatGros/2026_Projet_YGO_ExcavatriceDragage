@@ -1,59 +1,44 @@
 # Historique de commandes par terminal VS Code
 
-> 🎯 Objectif : dans chaque terminal intégré VS Code, **↑ retrouve les commandes de CE terminal**,
-> et elles **survivent au redémarrage** de la fenêtre.
+> 🎯 Dans chaque terminal lancé depuis Terminal Keeper, **↑ rappelle les commandes de CE bouton**
+> (Claude, Codex, AGY… séparés), et elles **survivent au redémarrage** de VS Code.
 >
-> Portée : **poste de travail** (profil PowerShell utilisateur), donc **tous les projets** ouverts
-> dans VS Code, pas seulement celui-ci.
+> 📅 État validé par l'exploitant le **2026-11-28** (après l'incident du 25/11, § 9).
+> Portée : **poste de travail** — le profil PowerShell est global à tous les projets.
 
 ---
 
-## 1. Le problème d'origine
+## 1. En bref
 
-Par défaut, PowerShell (`PSReadLine`) écrit l'historique dans **un seul fichier partagé** :
-
-```text
-%APPDATA%\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt
-```
-
-Conséquence : ↑ dans l'onglet Claude Code remonte une commande tapée dans l'onglet Codex.
-Gênant dès qu'on a une dizaine de terminaux ouverts.
-
-Un premier correctif avait donné à chaque terminal son **propre** fichier, nommé par le PID du
-shell (`term_<PID>.txt`). Il corrigeait le mélange… mais cassait la persistance : **le PID change à
-chaque démarrage**, donc chaque nouveau shell repartait sur un fichier vide. Historique perdu.
+- ✅ Un historique **par bouton** Terminal Keeper : Claude ≠ Codex ≠ AGY ≠ serveurs.
+- ✅ Conservé à la fermeture/réouverture de VS Code et à la fermeture d'un onglet.
+- ⚠️ **Limite assumée** : deux terminaux ouverts depuis le **même** bouton partagent leur historique.
+- ✅ Titres d'onglets non concernés : renommage manuel conservé, nom effacé → titre dynamique (§ 6).
+- ⛔ Sans `profile.ps1`, tout redevient partagé : **ne jamais le supprimer** (§ 9).
 
 ---
 
-## 2. Principe de la solution
-
-La clé d'identification doit être **stable** et **connue avant le démarrage du shell**.
+## 2. Les 4 pièces
 
 ```text
-.vscode/sessions.json
-   │  "env": { "TK_HIST": "claude-code" }
-   ▼
-VS Code createTerminal({ env })      ← la variable existe AVANT le shell
-   ▼
-profile.ps1  (exécuté au démarrage du shell)
-   │  $__key = $env:TK_HIST
-   ▼
-Set-PSReadLineOption -HistorySavePath "...\terminal-sessions\claude-code.txt"
-   ▼
-↑ lit et écrit ce fichier, à chaque session, indéfiniment
+.vscode/sessions.json        "env": { "TK_HIST": "claude-code" }   ← nomme le bouton
+        ▼  Terminal Keeper → vscode.window.createTerminal({ env })
+Profil VS Code PLC_CODESYS   terminal par défaut = PowerShell 7 (pwsh.exe)
+        ▼  pwsh charge au démarrage
+Documents\PowerShell\profile.ps1   TK_HIST → fichier d'historique
+        ▼
+PSReadLine   ...\PSReadLine\terminal-sessions\claude-code.txt   (lecture ↑, écriture à chaque commande)
 ```
 
-Trois pièces, une seule responsabilité chacune :
-
-1. **`.vscode/sessions.json`** — nomme le terminal (`env.TK_HIST`).
-2. **`profile.ps1`** — traduit ce nom en chemin de fichier d'historique.
-3. **PSReadLine** — fait le reste (lecture ↑, écriture incrémentale).
+1. **`.vscode/sessions.json`** (dépôt) — une clé `env.TK_HIST` par bouton.
+2. **Profil VS Code `PLC_CODESYS`** (poste) — fait démarrer les terminaux en **PowerShell 7**.
+3. **`profile.ps1`** (poste, hors dépôt) — traduit `TK_HIST` en fichier d'historique.
+   Copie versionnée : [`pwsh_profile.ps1`](pwsh_profile.ps1) (même dossier que cette doc).
+4. **`.vscode/settings.json`** (dépôt) — persistance des terminaux et titres d'onglets.
 
 ---
 
 ## 3. Pièce 1 — `.vscode/sessions.json`
-
-Chaque entrée active porte une clé **unique et lisible** :
 
 ```json
 {
@@ -64,29 +49,54 @@ Chaque entrée active porte une clé **unique et lisible** :
 }
 ```
 
-Pourquoi ça marche : Terminal Keeper construit les options du terminal en recopiant les clés
-inconnues de l'entrée (`dist/extension.js`, `buildTerminal`, spread `...x`) et les passe telles
-quelles à `vscode.window.createTerminal`. `env` est une option officielle de cette API VS Code.
-La variable est donc posée **par VS Code**, au moment de créer le terminal — pas par une commande
-tapée ensuite.
+Terminal Keeper recopie les clés de l'entrée (`name`, `env`…) dans les options de
+`vscode.window.createTerminal` (`dist/extension.js`, `buildTerminal`). La variable existe donc
+**avant** le démarrage du shell.
 
-### ➕ Ajouter un terminal
+Clés actuelles : `task-manager`, `supervisor`, `omniroute`, `dsh`, `agy`, `claude-code`, `codex`,
+`cc-ollama-deepseek`, `cc-omniroute-gemini` (⚠️ partagée par les deux entrées Gemini 3.8 et
+Gemini 4), `cc-ollama-glm`, `cc-ollama-minimax`.
 
-1. Ajouter l'entrée dans `sessions.json` avec un `env.TK_HIST` **neuf** (pas de doublon).
-2. Rien à faire côté profil : le fichier d'historique se crée tout seul au premier démarrage.
-3. Clés en minuscules, sans espace : `[A-Za-z0-9._-]` (les autres caractères sont remplacés par `-`).
+### ➕ Ajouter un bouton
+
+1. Nouvelle entrée avec un `env.TK_HIST` **neuf** (pas de doublon, sinon historique partagé).
+2. Caractères `[A-Za-z0-9._-]` (les autres deviennent `-`).
+3. Rien à faire côté profil : le fichier se crée au premier lancement.
 
 ### ⚠️ Ne pas faire
 
-- ❌ Poser `$env:TK_HIST='x'; <commande>` **dans** `commands`. Le profil s'exécute **avant** la
-  commande : la variable est encore vide, tous les terminaux retombent sur `default`.
-- ❌ Nommer le fichier d'historique par `$PID` : instable entre deux lancements.
+- ❌ `$env:TK_HIST='x'; <commande>` **dans** `commands` : le profil s'exécute avant, la variable est vide.
+- ❌ Identifier un terminal par `$PID` : change à chaque lancement.
 
 ---
 
-## 4. Pièce 2 — `profile.ps1`
+## 4. Pièce 2 — profil VS Code `PLC_CODESYS`
 
-Fichier : `C:\Users\<user>\Documents\PowerShell\profile.ps1` (profil *AllHosts* de PowerShell 7).
+Réglage du profil (`%APPDATA%\Code\User\profiles\<id>\settings.json`) :
+
+```json
+"terminal.integrated.defaultProfile.windows": "PowerShell"
+// "PowerShell" → ...\Microsoft.PowerShell_8wekyb3d8bbwe\pwsh.exe
+```
+
+🔎 Pourquoi c'est important : chaque PowerShell lit **son** dossier de profil.
+
+- PowerShell 7 (`pwsh`) → `Documents\PowerShell\profile.ps1` ✅ (installé)
+- Windows PowerShell 5.1 (`powershell.exe`) → `Documents\WindowsPowerShell\profile.ps1` ❌ (absent)
+
+⚠️ Les profils VS Code `2026_Projet_YGO_ExcavatriceDragage` et `ESP32` ont
+`defaultProfile.windows = "Windows PowerShell"` (5.1) : dans ces profils, **pas de cloisonnement**.
+Travailler dans `PLC_CODESYS`, ou passer ces profils en `"PowerShell"`.
+
+---
+
+## 5. Pièce 3 — `profile.ps1`
+
+- Emplacement : `C:\Users\<user>\Documents\PowerShell\profile.ps1`
+  (= `$PROFILE.CurrentUserAllHosts`, tous hôtes PowerShell 7).
+- Contenu de référence : [`pwsh_profile.ps1`](pwsh_profile.ps1) (même dossier que cette doc).
+
+Cœur du fichier :
 
 ```powershell
 if ((Get-Module -ListAvailable -Name PSReadLine) -and ($env:TK_HIST -or $env:TERM_PROGRAM -eq 'vscode')) {
@@ -102,101 +112,95 @@ if ((Get-Module -ListAvailable -Name PSReadLine) -and ($env:TK_HIST -or $env:TER
 }
 ```
 
-Lecture des trois lignes clés :
+- `HistorySavePath` → un fichier par clé.
+- `SaveIncrementally` → écrit après chaque commande (rien de perdu si VS Code est tué).
+- Terminal VS Code ouvert à la main (sans `TK_HIST`) → `default.txt`, partagé entre eux.
+- Hors VS Code → comportement PowerShell standard (`ConsoleHost_history.txt`).
 
-- `HistorySavePath` → un fichier **par clé**, donc par terminal.
-- `HistorySaveStyle SaveIncrementally` → écrit **après chaque commande** : rien n'est perdu si la
-  fenêtre est tuée brutalement.
-- `MaximumHistoryCount 4096` → taille du tampon ↑.
-
-`default.txt` sert aux terminaux **hors** Terminal Keeper (Ctrl+Shift+`). Ils partagent ce fichier
-entre eux, mais n'interfèrent pas avec les autres.
+📌 Ne pas confondre avec `Documents\PowerShell\Microsoft.PowerShell_profile.ps1` : autre fichier,
+créé le 25/11 par l'installation de `Microsoft.WinGet.CommandNotFound`. Indépendant, à laisser.
 
 ---
 
-## 5. Pièce 3 — persistance VS Code (`.vscode/settings.json`)
+## 6. Pièce 4 — `.vscode/settings.json` (persistance et titres)
 
 ```json
+"terminal.integrated.tabs.title": "${sequence}",
+"terminal.integrated.tabs.description": "${process}",
 "terminal.integrated.enablePersistentSessions": true,
 "terminal.integrated.persistentSessionReviveProcess": "onExitAndWindowClose",
 "terminal.integrated.persistentSessionScrollback": 5000
 ```
 
-- `enablePersistentSessions` : VS Code garde les terminaux d'une fenêtre à l'autre (défaut `true`).
-- `persistentSessionReviveProcess` : restaure aussi à la **fermeture d'une fenêtre**, pas seulement
-  à la sortie complète de l'application (défaut `onExit`).
-- `persistentSessionScrollback` : nombre de lignes de **scrollback** restaurées (défaut `100`,
-  volontairement relevé).
+- Persistance : VS Code restaure les onglets (noms et scrollback) à la réouverture.
+  🔎 Le **scrollback** affiché ≠ l'historique ↑ : ce dernier vient du fichier de `profile.ps1`.
+- Titres : le `name` de Terminal Keeper est un titre fixe à la création. Renommer un onglet à la
+  main le fixe ; **effacer le nom** le remet en titre dynamique. Le profil ne touche pas aux titres.
 
-🔎 À ne pas confondre : ceci restaure **le buffer affiché**. L'historique ↑ est géré par
-`profile.ps1`, indépendamment.
+Réglages Terminal Keeper associés (`sessions.json`) :
 
----
-
-## 6. Réglages Terminal Keeper associés
-
-```json
-"activateOnStartup": false,
-"keepExistingTerminals": true,
-"noClear": true
-```
-
-- `activateOnStartup: false` → l'extension ne relance rien au démarrage : VS Code restaure les
-  terminaux tels quels, **noms et titres conservés**.
-- `keepExistingTerminals: true` → une activation manuelle ne tue pas les terminaux existants.
-- `noClear: true` → **attention à la casse**, c'est `noClear` et pas `noclear`. La propriété
-  inconnue est ignorée silencieusement et `cls` est envoyé quand même.
-
-⚠️ Terminal Keeper **crée toujours un terminal neuf** (`createTerminal` n'a aucune logique de
-réutilisation par nom) : activer une session avec `keepExistingTerminals: true` ouvre des doublons.
-C'est le prix de la conservation de l'existant.
+- `activateOnStartup: false` → rien n'est relancé au démarrage, VS Code restaure tel quel.
+- `keepExistingTerminals: true` → une activation ne tue pas l'existant (mais crée des doublons).
+- `noClear: true` → **casse exacte** : `noclear` est ignoré sans erreur.
 
 ---
 
-## 7. Vérifier que ça marche
+## 7. Vérifier / réinstaller
 
-Dans le terminal concerné :
+Dans un terminal lancé depuis Terminal Keeper :
 
 ```powershell
-$env:TK_HIST
-(Get-PSReadLineOption).HistorySavePath
+$env:TK_HIST                               # ex. claude-code
+(Get-PSReadLineOption).HistorySavePath     # ...\terminal-sessions\claude-code.txt
 ```
 
-Attendu, par exemple pour l'onglet Claude Code :
+- `TK_HIST` vide → terminal créé avant le changement : fermer et relancer depuis le bouton.
+- Chemin en `ConsoleHost_history.txt` → `profile.ps1` absent ou terminal en PowerShell 5.1 (§ 4).
 
-```text
-claude-code
-C:\Users\<user>\AppData\Local\Microsoft\Windows\PowerShell\PSReadLine\terminal-sessions\claude-code.txt
+Installé = référence ?
+
+```powershell
+(Get-FileHash $PROFILE.CurrentUserAllHosts).Hash -eq (Get-FileHash TOOLS\PROJECT_WORKSPACE\pwsh_profile.ps1).Hash
 ```
 
-Si `$env:TK_HIST` est **vide** : le terminal a été créé avant la modification → le fermer et le
-relancer. Si le chemin se termine par `default.txt` alors que la variable est renseignée : le
-profil n'est pas chargé (vérifier `$PROFILE.CurrentUserAllHosts`).
+Réinstaller (nouveau poste ou fichier perdu) :
 
-Test complet : taper une commande dans deux onglets, redémarrer VS Code **proprement**, rouvrir → ↑
-doit rendre une commande différente à chacun.
+```powershell
+Copy-Item TOOLS\PROJECT_WORKSPACE\pwsh_profile.ps1 $PROFILE.CurrentUserAllHosts
+```
+
+Puis fermer et relancer les terminaux (le profil n'est lu qu'au démarrage du shell).
+
+Test complet : une commande différente dans Claude, Codex et AGY → redémarrer VS Code → ↑ dans
+chacun ne rend que la sienne.
 
 ---
 
-## 8. Fichiers touchés
+## 8. Fichiers
 
-| Fichier | Emplacement | Rôle |
+| Fichier | Emplacement | Versionné |
 |---|---|---|
-| `sessions.json` | `<repo>\.vscode\` | clé `env.TK_HIST` par terminal |
-| `settings.json` | `<repo>\.vscode\` | persistance et scrollback VS Code |
-| `profile.ps1` | `%USERPROFILE%\Documents\PowerShell\` | choix du fichier d'historique |
+| `sessions.json` | `<repo>\.vscode\` | oui |
+| `settings.json` | `<repo>\.vscode\` | oui |
+| `profile.ps1` | `%USERPROFILE%\Documents\PowerShell\` | non → copie `TOOLS/PROJECT_WORKSPACE/pwsh_profile.ps1` |
+| profil VS Code `PLC_CODESYS` | `%APPDATA%\Code\User\profiles\<id>\settings.json` | non |
+| historiques `<clé>.txt` | `%LOCALAPPDATA%\Microsoft\Windows\PowerShell\PSReadLine\terminal-sessions\` | non |
 
-📌 `profile.ps1` est **hors dépôt** et **global au poste** : il s'applique à tous les projets
-ouverts dans VS Code, et n'est pas versionné. Toute modification doit être reportée à la main sur
-un autre poste.
+📌 Toute modification de `profile.ps1` : mettre à jour **les deux** (installé + copie de ce dossier).
 
 ---
 
 ## 9. REX
 
-- 🔴 **PID n'est pas une identité** : il change à chaque lancement. Pour identifier un terminal de
-  façon durable, il faut un nom fourni à la création.
-- 🔴 **Ordre d'exécution** : un profil de shell s'exécute *avant* les commandes envoyées dans ce
-  shell. Une variable posée par une commande ne peut pas influencer le démarrage.
-- 🟡 **Les propriétés inconnues d'un JSON de config sont ignorées sans erreur.** `noclear` au lieu
-  de `noClear` n'a produit aucun message : seul le symptôme l'a révélé.
+- 🔴 **2026-11-25 — profil disparu, historiques mélangés.** `profile.ps1` a été supprimé (demande
+  d'origine non retrouvée dans les sessions Claude) ; le même soir l'installation de
+  `Microsoft.WinGet.CommandNotFound` a créé `Microsoft.PowerShell_profile.ps1`. Symptôme : ↑ dans
+  AGY rappelait des commandes Codex. Correctif 2026-11-28 : profil recréé, en-tête « NE PAS
+  SUPPRIMER », copie versionnée dans `TOOLS/PROJECT_WORKSPACE/`.
+- 🟡 **2026-11-28 — numérotation par instance écartée.** Idée : un numéro par clic sur le même
+  bouton (`claude-code-1`, `-2`…). Écartée : VS Code ne donne au shell aucun identifiant stable
+  par onglet et relance les terminaux restaurés en parallèle → les historiques seraient
+  redistribués au hasard au redémarrage. Choix de l'exploitant : un historique par bouton.
+- 🔴 **PID n'est pas une identité** : il change à chaque lancement (1re version, 2026-11-14).
+- 🔴 **Ordre d'exécution** : le profil s'exécute avant les commandes envoyées au shell.
+- 🟡 **Propriétés JSON inconnues ignorées sans erreur** (`noclear` au lieu de `noClear`).

@@ -47,6 +47,13 @@ OpenCode-Go (glm-5.2) est désactivé dans `disabled_terminals` ; les terminaux 
 Chaque terminal utilise la racine du projet comme répertoire courant :
 `C:\_MGS\DEV\2026_Projet_YGO_ExcavatriceDragage`.
 
+## ⌨️ Historique ↑ par terminal
+
+Chaque bouton Terminal Keeper a son propre historique de commandes (↑), conservé au redémarrage.
+Repose sur `env.TK_HIST` (`.vscode/sessions.json`) et sur le profil PowerShell du poste
+(copie versionnée : [`pwsh_profile.ps1`](pwsh_profile.ps1)).
+Fonctionnement, réglages et réinstallation : [`TERMINAL_HISTORY.md`](TERMINAL_HISTORY.md).
+
 ## 📦 Installation sur un autre PC
 
 1. Installer VS Code.
