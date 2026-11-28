@@ -30,6 +30,14 @@ Quel que soit l'agent (orchestrateur, coordinateur, autre), à l'ouverture d'une
 5. Poser une question seulement si une décision est nécessaire ; sinon attendre une consigne.
 Il ne modifie rien, ne prend aucune tâche et ne lance aucun rattachement sans accord.
 
+### 1ter. DSH : hooks non gérés (constaté 2026-11-28)
+Si tu tournes sous **DSH** : dans ta **première réponse** de la session, affiche à l'utilisateur
+cette ligne, telle quelle :
+« DSH : les hooks du projet ne s'appliquent pas ici. Les écritures se contrôlent uniquement par
+les permissions DSH (lecture seule / écriture / demander), dans l'interface. »
+Ne compte sur aucun garde automatique : demande l'accord de l'exploitant avant toute écriture
+dans `CODE/` ou dans un fichier protégé.
+
 ### 2. 📚 Socle minimal & restitution (≤ 10 lignes, zéro bannière épaisse)
 - **Lectures au démarrage :** `AGENTS.md` (via `@import` ou lecture directe) +
   `DOC/WFLOW/TASKS_ACTIVE_SUMMARY.md` (résumé généré : compteurs 🔒/⏳/⏸️/⬜, tâches ⏳/⏸️/⛔,

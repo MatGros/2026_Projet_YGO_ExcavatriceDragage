@@ -69,11 +69,37 @@ def test_outil_non_shell_laisse_passer(monkeypatch) -> None:
     assert code == 0
 
 
-def test_commande_interdite_bloque(monkeypatch, capsys) -> None:
+def test_commande_interdite_demande_par_defaut(monkeypatch, capsys) -> None:
+    """Regle exploitant 2026-11-28 : par defaut le garde DEMANDE (fenetre Oui/Non), il ne refuse pas."""
+    monkeypatch.delenv("TASK_SCOPE_GUARD", raising=False)
+    code = _run(monkeypatch, {"tool_name": "PowerShell", "session_id": "",
+                              "tool_input": {"command": "echo x > CODE/x.st"}})
+    assert code == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["hookSpecificOutput"]["permissionDecision"] == "ask"
+    assert "CODE/x.st" in out["hookSpecificOutput"]["permissionDecisionReason"]
+
+
+def test_commande_interdite_bloque_en_mode_block(monkeypatch, capsys) -> None:
+    monkeypatch.setenv("TASK_SCOPE_GUARD", "block")
     code = _run(monkeypatch, {"tool_name": "PowerShell", "session_id": "",
                               "tool_input": {"command": "echo x > CODE/x.st"}})
     assert code == 2
     assert "ECRITURE INTERDITE" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("command", [
+    "git rm --cached .dsh/skills/orchestrator/SKILL.md",
+    "git add CODE/x.st",
+    'git commit -m "x"',
+])
+def test_commandes_git_d_index_passent(command: str) -> None:
+    """Faux positif du 2026-11-28 : enregistrer dans git un changement deja fait n'ecrit rien."""
+    assert _decision(command) == "allow"
+
+
+def test_git_rm_sans_cached_reste_controle() -> None:
+    assert _decision("git rm .dsh/skills/x/SKILL.md") == "block"
 
 
 def test_mode_report_ne_bloque_pas(monkeypatch, capsys) -> None:

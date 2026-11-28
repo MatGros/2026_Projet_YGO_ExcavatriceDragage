@@ -15,7 +15,15 @@ LIMITE ASSUMEE : analyse lexicale de la commande. Elle ferme la negligence et
 l'accident, pas le contournement delibere (variable, base64, sous-processus,
 script tiers). Pour l'etancheite reelle : ACL Windows ou compte restreint.
 
-Modes : `TASK_SCOPE_GUARD` = block (defaut) | report.
+Modes : `TASK_SCOPE_GUARD` = ask (defaut) | block | report.
+  - ask    : l'exploitant recoit la fenetre d'autorisation Oui/Non avec la raison
+             (regle exploitant 2026-11-28 : un garde fait DEMANDER, il ne refuse pas brutalement).
+  - block  : refus sec (ancien comportement).
+  - report : simple signalement.
+
+Commandes git d'INDEX (add, rm --cached, commit, mv, status, log, diff...) : jamais
+concernees — elles enregistrent un changement deja fait, elles n'ecrivent pas le fichier
+(faux positif du 2026-11-28 : `git rm --cached .dsh/skills/...` refuse comme un `rm`).
 """
 from __future__ import annotations
 
@@ -58,10 +66,18 @@ PATCH_PATH = re.compile(r"^(?:\+\+\+|---)\s+[ab]/(?P<p>.+?)\s*$")
 PATCH_MAX_BYTES = 2_000_000
 
 
+# Sous-commandes git qui ne touchent que l'index ou l'historique : retirees du texte analyse.
+# `git rm` sans --cached supprime aussi le fichier sur disque : il reste analyse.
+GIT_INDEX = re.compile(
+    r"\bgit\s+(?:add|commit|status|log|diff|show|mv|stash\s+list|rm\s+(?:[^;|&\n]*\s)?--cached)\b[^;|&\n]*",
+    re.I,
+)
+
+
 def mode() -> str:
-    """Refus ACTIF par defaut. 'report' = simple signalement."""
-    value = (os.environ.get("TASK_SCOPE_GUARD") or "block").strip().lower()
-    return value if value in ("report", "block") else "block"
+    """DEMANDE a l'exploitant par defaut. 'block' = refus sec. 'report' = signalement."""
+    value = (os.environ.get("TASK_SCOPE_GUARD") or "ask").strip().lower()
+    return value if value in ("report", "block", "ask") else "ask"
 
 
 def _clean(token: str) -> str:
@@ -105,7 +121,7 @@ def _patch_targets(patch: str) -> list[str]:
 
 def written_paths(command: str) -> list[str]:
     """Chemins ecrits PAR la commande. Best-effort : liste vide si rien de reconnu."""
-    text = str(command or "")
+    text = GIT_INDEX.sub(" ", str(command or ""))
     found: list[str] = []
 
     for match in REDIRECT.finditer(text):
@@ -210,16 +226,26 @@ def main() -> int:
     if verdict["decision"] == "allow":
         return 0
 
+    current = mode()
+    if current == "ask":
+        reason = ("Chemin protege (code machine, reglages, hooks, gardes ou skills) touche par "
+                  "cette commande : " + ", ".join(verdict["hits"]) + ". Autoriser ?")
+        print(json.dumps({"hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "ask",
+            "permissionDecisionReason": reason,
+        }}, ensure_ascii=False))
+        return 0
+
     message = (
         "ECRITURE INTERDITE PAR LA REGLE DU PROJET (commande shell) :\n"
         + "\n".join(f"  - {entry}" for entry in verdict["hits"])
         + "\n\nLe garde ne voit ici que la deny-list globale : code machine, sources automate,\n"
-        "reglages, hooks, gardes et skills. Aucune derogation script ne l ouvre.\n"
-        "Corrige la commande (ecris ailleurs, ou passe par un outil dedie),\n"
-        "ou demande a l exploitant de le faire hors de l agent.\n"
+        "reglages, hooks, gardes et skills.\n"
+        "Pose la question a l exploitant, en clair, avant de continuer.\n"
     )
     print(message, file=sys.stderr)
-    if mode() == "report":
+    if current == "report":
         return 0
     return 2
 
