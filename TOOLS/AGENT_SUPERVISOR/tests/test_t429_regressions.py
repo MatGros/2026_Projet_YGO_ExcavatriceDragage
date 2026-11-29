@@ -429,7 +429,11 @@ def test_rewording_same_passage_does_not_create_versions(tmp_path):
         wait(lambda: bool(svc.snapshot()['sessions'][0]['alerts']))
         for n in range(2):
             write(source, 'user', 'relance %d' % n)
-            wait(lambda: len(calls) >= n + 2)
+            # R29 (revue E0, flakiness connue) : on attend l ETAT observable (occurrences),
+            # pas un compteur d appels du juge — sous charge, l ordre des polls variait.
+            wait(lambda n=n: bool(svc.snapshot()['sessions'][0]['alerts'])
+                 and svc.snapshot()['sessions'][0]['alerts'][0].get('occurrences', 0) >= n + 2,
+                 timeout=15)
         time.sleep(.1)
         alert = svc.snapshot()['sessions'][0]['alerts'][0]
         assert alert['version'] == 1 and alert['occurrences'] >= 3 and alert['reason'] == 'Formulation 1.'

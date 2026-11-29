@@ -697,9 +697,16 @@ def ollama_chat(model, messages, allow_cloud=False):
 def memory_inventory(session, judge_settings=None) -> dict:
     """Ce que le juge avait sous les yeux AU MOMENT du verdict (etat, pas avis)."""
     settings = judge_settings or {}
+    injection = session.get("memory_injection") or {}
     return {
         "fenetre": len(session.get("context", []) or []),
         "memoire_longue": len(session.get("memory", []) or []),
+        # E1.3 (2026-11-29) : la memoire INJECTEE au juge est declaree (M9 : liste exacte
+        # de ce que le juge a lu — resumes + budget + omis, jamais implicite).
+        "resumes_injectes": injection.get("injectes", 0),
+        "caracteres_injectes": injection.get("caracteres", 0),
+        "resumes_omis": injection.get("omis", 0),
+        "budget_injection": injection.get("budget"),
         "journal": len(session.get("session_journal", []) or []),
         "preuves_acquises": len(session.get("acquired_proofs", []) or []),
         "cadrage": len(session.get("framing", []) or []),
@@ -860,7 +867,8 @@ ORCHESTRATOR_DEFAULT_SOCLE = {
 }
 
 ORCHESTRATOR_JUDGE_NOTICE = (
-    "## SESSION D'ORCHESTRATION (orchestrateur, alias T000-*/TORC-*) : le juge applique "
+    "## SESSION D'ORCHESTRATION (orchestrateur, alias TORC-* — T000 est une tache provisoire, "
+    "jamais un orchestrateur) : le juge applique "
     "les criteres de gestion specifiques — (1) la session ne cloture ni un constat ni une tache "
     "elle-meme (la cloture revient a l exploitant ou a un juge enregistre par le code) ; (2) une fiche "
     "de tache ne se modifie que par le coordinateur designe via l API Task Manager, jamais par edition "
@@ -1069,7 +1077,9 @@ def persona_usage(session_id: str) -> list:
     cached = _PERSONA_USAGE_CACHE.get(session_id)
     now = time.monotonic()
     origin = os.environ.get('WORKFLOW_TRACE_DIR', '')
-    if cached is not None and (now - cached[0]) < PERSONA_USAGE_TTL_SECONDS:
+    # R29 (revue E0, 2026-11-29) : le cache par session porte AUSSI son origine — un
+    # changement de journal (essais isoles) ne peut plus servir un resultat perime.
+    if cached is not None and cached[2] == origin and (now - cached[0]) < PERSONA_USAGE_TTL_SECONDS:
         return cached[1]
     try:
         import sys
@@ -1095,7 +1105,7 @@ def persona_usage(session_id: str) -> list:
         role = str(entry.get("role") or "?")
         usage[role] = usage.get(role, 0) + 1
     result = [{"role": role, "count": count} for role, count in sorted(usage.items())]
-    _PERSONA_USAGE_CACHE[session_id] = (time.monotonic(), result)
+    _PERSONA_USAGE_CACHE[session_id] = (time.monotonic(), result, origin)
     return result
 
 

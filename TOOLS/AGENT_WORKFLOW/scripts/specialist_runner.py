@@ -312,6 +312,10 @@ def main():
     parser.add_argument("--list-roles", "-l", action="store_true", help="Lister les spécialistes disponibles")
     parser.add_argument("--list-prompts", "-lp", action="store_true", help="Lister les fichiers prompts .md des personas")
     parser.add_argument("--show-prompt", "-sp", choices=list(ROLE_MAP.keys()), help="Afficher le prompt système d'un persona")
+    # R29/E1.4 (2026-11-29) : attribution tracable — la session appelante est declaree
+    # explicitement (le Superviseur ne peut attribuer une invocation sans ce champ ; env
+    # seul etait souvent absent -> 4 invocations orphelines constatees sur 16 jours).
+    parser.add_argument("--session", default=None, help="ID de la session appelante (tracabilite persona)")
 
     args = parser.parse_args()
 
@@ -325,7 +329,7 @@ def main():
         import trace_log
         if args.role or args.show_prompt:   # les modes liste n'invoquent pas de persona
             trace_log.emit("persona", role=args.role or args.show_prompt, target=args.target, task=args.task,
-                           session=_os.environ.get("CLAUDE_CODE_SESSION_ID"),
+                           session=args.session or _os.environ.get("CLAUDE_CODE_SESSION_ID"),
                            prompt_len=len(args.prompt or ""))
     except Exception as _trace_exc:
         # R15 : la journalisation ne casse jamais l'invocation, mais elle n'est jamais muette (M7).

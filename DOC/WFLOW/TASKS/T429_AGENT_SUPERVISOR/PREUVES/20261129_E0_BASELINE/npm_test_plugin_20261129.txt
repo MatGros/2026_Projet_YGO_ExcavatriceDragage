@@ -1,0 +1,28 @@
+
+> veilleur-vscode@0.2.0 test
+> node --test test/*.test.js
+
+✔ client lit uniquement le résumé local et ne transmet ni token ni méthode en écriture (25.6107ms)
+✔ refuse les ports hors plage et les HTTP non-200 (5.5476ms)
+✔ system_test au premier poll : toast unique et clic ciblé sans navigateur actif (5542.328ms)
+✔ activation, toast non bloquant, déduplication, alarme, panne/rétablissement et navigation ciblée (22.3635ms)
+✔ survol moderne reprend les comptes serveur et distingue résolution proposée de problème actif (10.1784ms)
+✔ compte séparément non lues et à suivre selon les décisions locales (1.3077ms)
+✔ isole deux UUID identiques rattachés à des plateformes différentes (0.4125ms)
+✔ premier snapshot sert de base sans toast puis les répétitions restent silencieuses (0.3362ms)
+✔ une requalification est signalée, un simple changement de compte ne relance pas le toast (0.1962ms)
+✔ un changement de citation détecté par son empreinte déclenche une mise à jour sans exposer le texte (0.1786ms)
+✔ refuse les snapshots invalides au lieu de les transformer en compteurs nuls (0.2945ms)
+✔ ne notifie pas les constats déjà ignorés ou résolus au premier contact (0.1507ms)
+✔ un constat clos qui revient avec une nouvelle preuve est signalé à nouveau (0.1455ms)
+✔ reprend les compteurs du service sans recalcul depuis une liste partielle (0.852ms)
+✔ lecture commentaire et résolution proposée actualisent les données sans nouvelle alerte (0.2629ms)
+✔ plus de vingt constats restent disponibles et ne disparaissent pas des comptes legacy (0.156ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5655.0955

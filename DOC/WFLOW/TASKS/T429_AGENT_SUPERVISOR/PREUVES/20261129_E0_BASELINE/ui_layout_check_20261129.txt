@@ -1,0 +1,77 @@
+{
+  "results": [
+    {
+      "width": 1440,
+      "height": 900,
+      "vw": 1409,
+      "vh": 805,
+      "scrollWidth": 1409,
+      "overflowing": [],
+      "firstFindingTop": 733,
+      "firstFindingId": "a-alarm",
+      "duplicateLongTexts": 0,
+      "visibleActionsFirstCard": [
+        "Close…",
+        "Defer…",
+        "↗ Send to chat"
+      ],
+      "checks": {
+        "no_horizontal_scroll": true,
+        "no_overflowing_element": true,
+        "first_finding_in_first_screen": true,
+        "open_alarm_first": true,
+        "no_duplicate_long_text": true,
+        "at_most_3_primary_actions": true
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "vw": 375,
+      "vh": 844,
+      "scrollWidth": 375,
+      "overflowing": [],
+      "firstFindingTop": 734,
+      "firstFindingId": "a-alarm",
+      "duplicateLongTexts": 0,
+      "visibleActionsFirstCard": [
+        "Close…",
+        "Defer…",
+        "↗ Send to chat"
+      ],
+      "checks": {
+        "no_horizontal_scroll": true,
+        "no_overflowing_element": true,
+        "first_finding_in_first_screen": true,
+        "open_alarm_first": true,
+        "no_duplicate_long_text": true,
+        "at_most_3_primary_actions": true
+      }
+    },
+    {
+      "width": 360,
+      "height": 740,
+      "vw": 345,
+      "vh": 740,
+      "scrollWidth": 345,
+      "overflowing": [],
+      "firstFindingTop": 736,
+      "firstFindingId": "a-alarm",
+      "duplicateLongTexts": 0,
+      "visibleActionsFirstCard": [
+        "Close…",
+        "Defer…",
+        "↗ Send to chat"
+      ],
+      "checks": {
+        "no_horizontal_scroll": true,
+        "no_overflowing_element": true,
+        "first_finding_in_first_screen": true,
+        "open_alarm_first": true,
+        "no_duplicate_long_text": true,
+        "at_most_3_primary_actions": true
+      }
+    }
+  ],
+  "failed": []
+}
