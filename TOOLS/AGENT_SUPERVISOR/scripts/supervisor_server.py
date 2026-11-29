@@ -1,6 +1,9 @@
 """Loopback-only standalone Supervisor server. No Task Manager dependency."""
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+# M12/R29 : file d'ecoute du serveur (reglage unique, teste par test_queue_size.py).
+REQUEST_QUEUE_SIZE = 128
 import json
 from pathlib import Path
 import secrets
@@ -314,6 +317,10 @@ def create_server(port=8082, state_path=None):
             fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         server = type('Server', (ThreadingHTTPServer,), {
             'daemon_threads': True,
+            # M12 (R29, 2026-11-29) : file d'ecoute 5 -> 128. Mesure d'origine : file 5
+            # -> plafond 0,51 s sous 12 appels concurrents, d'ou le faux « Offline » ;
+            # file 128 -> 0/300 refus.
+            'request_queue_size': REQUEST_QUEUE_SIZE,
             'handle_error': _silence_client_abort,
         })(('127.0.0.1', port), Handler)
         server.supervision = Supervisor(state_path=state_path, strict_assignments=True, persist_chat=True)

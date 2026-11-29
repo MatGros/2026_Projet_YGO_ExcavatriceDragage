@@ -14,7 +14,7 @@ const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const {window, document} = parseHTML(html);window.HTMLElement.prototype.scrollIntoView=()=>{};
 for (const select of document.querySelectorAll('select')) Object.defineProperty(select, 'value', {configurable:true, get(){return this._value ?? this.options?.[0]?.value ?? '';}, set(value){this._value=String(value);}});
 const timers=[];
-const snapshot = {running:true,token:'token',model:'local',allow_cloud:false,service_version:2,update_available:true,sessions:[{id:'s1',platform:'claude',native_id:'session-a',alias:'A',state:'active',analysis_state:'alert',mission:'Mission A',chat_messages:[],judge_request:null,
+const snapshot = {running:true,token:'token',model:'local',allow_cloud:false,service_version:2,update_available:true,migration:{status:'en_cours',etape:'sauvegarde',backup:'C:/backup.json'},sessions:[{id:'s1',platform:'claude',native_id:'session-a',alias:'A',state:'active',analysis_state:'alert',mission:'Mission A',chat_messages:[],judge_request:null,
  memory_state:{fenetre:2,memoire_longue:5,journal:3,preuves_acquises:3,cadrage:1,ecartes:0,fenetre_tronquee:false,regles:12,dossier_lecture:{fichiers:['DOC/WFLOW/TASKS/T429_AGENT_SUPERVISOR/CONTRAT.yaml','DOC/WFLOW/TASKS/T429_AGENT_SUPERVISOR/PLAN.md'],illisibles:[{path:'DOC/inexistant.md',erreur:'FileNotFoundError'}],total_caracteres:900,budget:{max_fichiers:6,max_caracteres:12000}}},
  alerts:[{id:'a1',severity:'warning',reason:'Constat TEST',evidence:'Citation TEST',disposition:'new',workflow:{status:'legacy'},memory_usage:{fenetre:2,memoire_longue:5,journal:3,preuves_acquises:3,cadrage:1,fenetre_tronquee:false},lecture_declaree:{fichiers:['DOC/WFLOW/TASKS/T429_AGENT_SUPERVISOR/CONTRAT.yaml'],illisibles:['DOC/inexistant.md']}}]},
  {id:'s2',platform:'claude',native_id:'session-mmx',alias:'T429-MMX01',display_title:'T429-MMX01 FIABILISATION MENU COMPLET',state:'active',analysis_state:'no_alert',mission:'Mission MMX',chat_messages:[],judge_request:null,alerts:[]}],chat:{messages:[]}}
@@ -38,6 +38,12 @@ assert.match(text,/📊 Mémoire longue : \d+ élément\(s\) · ~\d+ caractères
 // R29 : l alerte mise a jour est FIXE au scroll, avec relance 1 clic ; le fond du menu gauche devient rouge sombre
 const bannerEl=document.getElementById('update-banner');
 assert.ok(bannerEl && !bannerEl.hidden,'R29 : le bandeau mise a jour est visible sans scroll');
+// M19/R21 : statut de migration visible (en cours / etape / sauvegarde), expire 24 h cote service.
+const migrationBanner=document.getElementById('migration-banner');
+assert.ok(migrationBanner && !migrationBanner.hidden,'M19 : le bandeau migration est visible');
+assert.match(migrationBanner.textContent,/MIGRATION EN COURS/,'M19 : l etat de migration est titre');
+assert.match(migrationBanner.textContent,/étape : sauvegarde/,'M19 : l etape courante est affichee');
+assert.match(migrationBanner.textContent,/sauvegarde : C:\/backup\.json/,'M19 : le chemin de sauvegarde est affiche');
 assert.match(document.querySelector('.app-sidebar').className,/needs-restart/,'R29 : le menu de gauche porte l etat d alerte (fond rouge sombre)');
 const restartBtn=document.getElementById('restart-service-button');
 assert.ok(restartBtn,'R29 : le bouton 1 clic de relance est present');
@@ -74,7 +80,7 @@ assert.match(html,/\.side-session-meta-row\{display:flex/,'le badge et la meta p
 // R29 (2026-11-22) : jauges memoire en % + recherche dans l'archive integrale
 assert.ok(document.querySelectorAll('.memory-gauge').length >= 3,'jauges memoire : fenetre msg, fenetre car, longue');
 assert.match(text,/Fenêtre · messages observés : \d+\/12 · \d+%/,'jauge fenetre messages avec sa borne et son pourcentage');
-assert.match(text,/Mémoire longue · éléments : \d+\/20 · \d+%/,'jauge memoire longue avec borne et pourcentage');
+assert.match(text,/Mémoire longue · éléments : \d+\/1000 · \d+%/,'jauge memoire longue avec borne et pourcentage');
 assert.ok(document.querySelector('.memory-search input'),'champ de recherche dans la memoire longue present');
 assert.ok((text.match(/Rechercher dans la mémoire longue/g)||[]).length>=1,'la recherche est annoncee');
 // R29 (demande exploitant 2026-11-16) : le MENU DE GAUCHE affiche le titre COMPLET

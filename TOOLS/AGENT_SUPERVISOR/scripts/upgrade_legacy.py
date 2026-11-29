@@ -218,9 +218,27 @@ def main():
 
 
 if __name__ == '__main__':
+    # M19/R21 : statut visible dans l'IHM (fichier separe, expire 24 h) — jamais l'etat
+    # du service. Ecrit a chaque etape cle ; best effort, ne casse jamais la migration.
+    try:
+        import migration_status as _migration_status
+        _migration_status.write_status('en_cours', etape='demarrage')
+    except Exception:
+        _migration_status = None
     try:
         main()
+        if _migration_status:
+            try:
+                _migration_status.write_status('reussie', etape='migration complete')
+            except Exception:
+                pass
     except Exception as exc:
+        if _migration_status:
+            try:
+                _migration_status.write_status('echec', etape='migration interrompue',
+                                               cause=f'{type(exc).__name__}: {exc}')
+            except Exception:
+                pass
         log('ECHEC migration (aucun processus perdu, voir etat ci-dessous)', f'{type(exc).__name__}: {exc}')
         print(f'Migration interrompue : {exc}', file=sys.stderr, flush=True)
         if RECOVERY['stopped'] and RECOVERY['was_running']:

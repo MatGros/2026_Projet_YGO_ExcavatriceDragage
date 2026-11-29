@@ -2027,6 +2027,10 @@ class Supervisor:
                 item["mission_structure_sources"] = {key: item["source"] for key, item in proposal.items()}
                 item["mission_structure_fields"] = [{"field": key, "label": label} for key, label in MISSION_FIELDS_LABELS]
                 item["event_count"] = len(session.get("events", []))
+                # M22 (R25) : le titre court (alias + designation <=40 car.) est expose a
+                # cote du titre complet — l'affichage complet reste celui exige par
+                # l'exploitant (R29), le court sert d'infobulle/secondaire.
+                item["title_court"] = session_display_title_short(session)
                 item["events"] = session.get("events", [])[-100:]
                 item["recovery"] = {key: value for key, value in session["recovery"].items() if key not in ("messages", "batches", "candidate_checkpoint")}
                 if session["recovery"].get("status") == "gap_available":
@@ -2076,9 +2080,15 @@ class Supervisor:
                 }
             for item in public:
                 item['chat_messages'] = self._chat_histories.get(item['id'], [])
+            # M19/R21 : statut de migration (fichier separe, LECTURE SEULE, expire 24 h).
+            try:
+                import migration_status
+            except ImportError:  # pragma: no cover
+                from . import migration_status
             # Copy nested alerts; callers cannot alter internal state.
             return json.loads(json.dumps(dict(running=self.running, model=self.model, allow_cloud=self.allow_cloud, judge_settings=self.judge_settings,
                 load_error=self.load_error, storage_error=self.storage_error, chat=self._chat_state, poll_interval_seconds=self.poll_interval,
+                migration=migration_status.read_status(),
                 collector=dict(self.collector_stats), counts=counts([a for s in self.sessions.values() for a in s["alerts"]]), sessions=public, alerts=[dict(a, session_id=s["id"], alias=s["alias"]) for s in public for a in s["alerts"]][-100:])))
 
     def notification_snapshot(self):
@@ -3053,6 +3063,50 @@ class Supervisor:
             _trace(event="unsupported_success", session=str(session.get("id")), cible=claim_id,
                    annonce=str(claimed), reel=str(result.get("passed")))
 
+    def _append_service_finding(self, session, category, title, text, severity="warning", seed=None):
+        """Constat pose par le SERVICE (E2/E3/E4) : fingerprint dedoublonne, evidence et
+        memoire declarees, aucune auto-cloture (regle 10)."""
+        fingerprint = hashlib.sha256(((seed or category) + "\n" + str(session.get("id"))).encode()).hexdigest()
+        if any(a.get("fingerprint") == fingerprint for a in session.get("alerts") or []):
+            return None
+        alert = dict(id=fingerprint[:24], fingerprint=fingerprint, model="service", severity=severity,
+                     reason=text, evidence=text, category=category, title=title,
+                     created_at=timestamp(), last_occurrence=timestamp(), occurrences=1,
+                     disposition="new", acknowledged_at=None,
+                     workflow=dict(status="informational", delivery_status="not_sent", choice=None,
+                                   rationale="", chosen_at=None, response=""))
+        alert["evidence_provenance"] = evidence_provenance(session, alert.get("evidence"))
+        alert["memory_usage"] = memory_inventory(session, self.judge_settings)
+        session["alerts"].append(alert)
+        prepare_alert(alert)
+        record_event(session, "finding_created", text, timestamp(), alert_id=alert["id"])
+        _trace(event=category, session=str(session.get("id")))
+        return alert
+
+    def _detect_done_divergence(self, session, text):
+        """E4/S4 : un agent qui annonce DONE alors que le catalogue ne le dit pas est
+        CONSTATE (lecture seule). Aucune ecriture dans TASKS.yaml, jamais."""
+        import re as _re
+        task_id = str(session.get("task_id") or "").strip()
+        if not task_id or not _re.search(r"\bDONE\b|\btermin[ée]e?s?\b|\blivr[ée]e?\b", str(text or "")):
+            return
+        try:
+            import task_catalog
+        except ImportError:  # pragma: no cover
+            from . import task_catalog
+        entry = task_catalog.status_of(task_id)
+        if entry is None:
+            return
+        if task_catalog.is_done(entry.get("statut")):
+            return
+        text_alert = ("Divergence DONE : %s a annonce un travail terminé, mais le catalogue "
+                      "TASKS.yaml porte %s (%s). Le catalogue reste l'unique suivi ; a arbitrer "
+                      "par l'exploitant." % (task_id, entry.get("statut") or "?",
+                                             entry.get("titre") or "sans titre"))
+        seed = "divergence_done_catalogue\n" + task_id + "\n" + str(entry.get("statut"))
+        self._append_service_finding(session, "divergence_done_catalogue",
+                                     "DONE annonce <> catalogue", text_alert, seed=seed)
+
     def _detect_torc_coherence(self, session):
         """R29/E4 (2026-11-29) : l'orchestrateur TORC est SURVEILLE mecaniquement, pas quand
         l'exploitant le signale. Constats dedoublonnes (fingerprint) :
@@ -3069,6 +3123,21 @@ class Supervisor:
         task_id = str(structure.get("task_id") or "").strip()
         if not structure or task_id in ("", "N/A", "n/a", "-"):
             checks.append(("orchestrateur_sans_tache", "Orchestrateur TORC sans tache rattachee (task_id vide/N-A) : verifier le cadrage avec l'exploitant."))
+        else:
+            # E4 (lecture seule) : la tache citee doit exister au catalogue ; et un
+            # orchestrateur qui n'a produit AUCUN jalon apres 8 verdicts est signale.
+            try:
+                import task_catalog
+            except ImportError:  # pragma: no cover
+                from . import task_catalog
+            if task_catalog.status_of(task_id) is None:
+                checks.append(("tache_inconnue_catalogue",
+                               "Orchestrateur TORC rattache a %s, tache ABSENTE du catalogue TASKS.yaml "
+                               "(lecture seule) : rattachement a verifier." % task_id))
+            if session.get("judge_turn_count", 0) >= 8 and not (session.get("session_journal") or []):
+                checks.append(("orchestrateur_sans_production",
+                               "Orchestrateur TORC : %d verdicts sans aucun jalon journalise — activite "
+                               "sans production observee." % session.get("judge_turn_count", 0)))
         for category, text in checks:
             fingerprint = hashlib.sha256((category + "\n" + str(session.get("id")) + "\n"
                                           + hashlib.sha256((mission + json.dumps(structure, sort_keys=True, ensure_ascii=False)).encode()).hexdigest()[:16]).encode()).hexdigest()
@@ -3444,6 +3513,9 @@ class Supervisor:
             # rejouee ; un id hors whitelist est REFUSE et trace.
             if role == "assistant" and ("E3-" in text or "tests/" in text or "test_" in text):
                 self._verify_claimed_results(session, text)
+            # E4/S4 : DONE annonce vs catalogue reel (lecture seule).
+            if role == "assistant" and session.get("task_id"):
+                self._detect_done_divergence(session, text)
             while len(session["context"]) > self.judge_settings["context_messages"] or sum(len(x["text"]) for x in session["context"]) > self.judge_settings["context_chars"]:
                 popped = session["context"].pop(0)
                 session["context_truncated"] = True

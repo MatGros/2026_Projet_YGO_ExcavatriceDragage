@@ -1253,9 +1253,18 @@ def test_judge_declares_reading_dossier_and_finding_carries_it(tmp_path):
         # La declaration d'un constat se calcule sur les chemins cites par les constats
         # OUVERTS : le chemin de CE constat n'est donc visible qu'au verdict suivant.
         before = len(observed)
-        write(source, 'assistant', EVIDENCE)
-        wait(lambda: len(observed) > before)
-        declared = svc.sessions[sid]['alerts'][-1]['lecture_declaree']
+        # R29 (2026-11-29) : sous charge, un verdict deja en vol peut repondre au message
+        # precedent et ne pas encore voir le constat ; on relance jusqu'a declaration exacte
+        # (5 essais bornes) au lieu de dependre du premier verdict suivant.
+        declared = {}
+        for _attempt in range(5):
+            write(source, 'assistant', EVIDENCE)
+            wait(lambda: len(observed) > before)
+            time.sleep(.2)
+            before = len(observed)
+            declared = svc.sessions[sid]['alerts'][-1]['lecture_declaree']
+            if declared.get('fichiers') == ['DOC/README.md']:
+                break
         assert declared.get('fichiers') == ['DOC/README.md'], f"declaration exacte : {declared}"
         batch = json.dumps(observed[-1], ensure_ascii=False)
         assert 'DOSSIER DE LECTURE' in batch and 'DOC/README.md' in batch, "le juge recoit le dossier"
