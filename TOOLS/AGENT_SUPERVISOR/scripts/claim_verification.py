@@ -21,9 +21,15 @@ WHITELIST = {
     'E3-OK': dict(path=FIXTURES / 'ok_check.py', expected=1),
     'E3-KO': dict(path=FIXTURES / 'ko_check.py', expected=1),
 }
-PINNED_SHA256 = {}  # rempli par pin_fixtures() ; comparer AVANT toute execution
+# Racine de confiance EN DUR dans le code (revue E1-E4, 2026-11-29) : un fichier PINS.sha256
+# voisin est reecrivable par le meme agent qui modifie la fixture — l'epingle qui compte est
+# celle-ci. PINS.sha256 reste une copie de controle ; divergence entre les deux -> refus.
+PINNED_SHA256 = {
+    'ok_check.py': '8f6570627beb4583d0249b5318e64c769471a5ac76274bea2903932d9e14f888',
+    'ko_check.py': 'c86c352d0379d08c82bffe4e737c3f1be2480af40e41f899d7d80bdbeccc268e',
+}
 
-TIMEOUT_SECONDS = 60
+TIMEOUT_SECONDS = 30
 
 
 def _sha256(path: Path) -> str:
@@ -74,17 +80,26 @@ def verify(claim_id: str) -> dict:
     if spec is None:
         return dict(ok=False, refus=True, reason='hors whitelist', claim_id=claim_id)
     path = spec['path']
-    pins = load_pins()
-    pinned = pins.get(path.name)
+    pinned = PINNED_SHA256.get(path.name)
     actual = _sha256(path) if path.exists() else ''
-    if pinned is None or pinned != actual:
-        return dict(ok=False, refus=True, reason='fixture non epinglee ou modifiee', claim_id=claim_id)
+    # Copie de controle du depot : si elle existe et diverge de la racine de confiance,
+    # ou si un fichier .py non epingle a ete ajoute dans le dossier, refus.
+    file_pins = load_pins()
+    extra = sorted(p.name for p in FIXTURES.glob('*.py') if p.name not in PINNED_SHA256)
+    if pinned is None or pinned != actual or (file_pins.get(path.name) not in (None, pinned)) or extra:
+        return dict(ok=False, refus=True,
+                    reason='fixture non epinglee ou modifiee' + (' (fichier non epingle : %s)' % ','.join(extra) if extra else ''),
+                    claim_id=claim_id)
     env = {key: value for key, value in os.environ.items()
-           if key.upper() not in ('HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'NO_PROXY')}
-    command = [sys.executable, '-m', 'pytest', str(path), '-q', '--tb=no']
+           if key.upper() not in ('HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'NO_PROXY', 'PYTHONPATH', 'PYTHONHOME')}
+    env['PYTHONDONTWRITEBYTECODE'] = '1'
+    # Isolation : rootdir = dossier des fixtures (ini epingle), pas de conftest heberge,
+    # cwd = fixtures (aucun import du depot), cache pytest desactive.
+    command = [sys.executable, '-m', 'pytest', str(path), '-q', '--tb=no',
+               '--noconftest', '-p', 'no:cacheprovider', '-c', str(FIXTURES / 'pytest.ini')]
     try:
         proc = subprocess.run(command, capture_output=True, text=True, encoding='utf-8',
-                              errors='replace', timeout=TIMEOUT_SECONDS, cwd=str(ROOT), env=env)
+                              errors='replace', timeout=TIMEOUT_SECONDS, cwd=str(FIXTURES), env=env)
     except (OSError, subprocess.SubprocessError) as exc:
         return dict(ok=False, refus=False, reason=type(exc).__name__, claim_id=claim_id, command=command)
     output = (proc.stdout or '')[-1200:]

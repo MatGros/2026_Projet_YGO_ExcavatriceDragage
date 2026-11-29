@@ -2047,6 +2047,11 @@ class Supervisor:
                 item["memory_state"] = {
                     "fenetre": len(session.get("context", []) or []),
                     "memoire_longue": len(session.get("memory", []) or []),
+                    # E1.3 (revue E1-E4) : compteurs d'injection lisibles par l'IHM.
+                    "resumes_injectes": (session.get("memory_injection") or {}).get("injectes", 0),
+                    "caracteres_injectes": (session.get("memory_injection") or {}).get("caracteres", 0),
+                    "resumes_omis": (session.get("memory_injection") or {}).get("omis", 0),
+                    "budget_injection": (session.get("memory_injection") or {}).get("budget"),
                     "journal": len(session.get("session_journal", []) or []),
                     "preuves_acquises": len(session.get("acquired_proofs", []) or []),
                     "cadrage": len(session.get("framing", []) or []),
@@ -3088,7 +3093,7 @@ class Supervisor:
         CONSTATE (lecture seule). Aucune ecriture dans TASKS.yaml, jamais."""
         import re as _re
         task_id = str(session.get("task_id") or "").strip()
-        if not task_id or not _re.search(r"\bDONE\b|\btermin[ée]e?s?\b|\blivr[ée]e?\b", str(text or "")):
+        if not task_id or not _re.search(r"\bDONE\b|\bTERMIN[ÉE]E?S?\b", str(text or "")):
             return
         try:
             import task_catalog
@@ -3120,9 +3125,12 @@ class Supervisor:
         if not mission:
             checks.append(("orchestrateur_sans_objectif", "Orchestrateur TORC sans objectif : la mission est vide — aucune production ne peut etre evaluee."))
         structure = session.get("mission_structure") or {}
-        task_id = str(structure.get("task_id") or "").strip()
-        if not structure or task_id in ("", "N/A", "n/a", "-"):
-            checks.append(("orchestrateur_sans_tache", "Orchestrateur TORC sans tache rattachee (task_id vide/N-A) : verifier le cadrage avec l'exploitant."))
+        # Le champ canonique de la fiche est `task_ref` (MISSION_FIELDS) : `task_id` n'existe
+        # pas dans le schema — le lire produisait un faux positif permanent et rendait les
+        # deux detecteurs suivants inatteignables (ecart revue E1-E4, 2026-11-29).
+        task_ref = str(structure.get("task_ref") or "").strip()
+        if not structure or task_ref in ("", "N/A", "n/a", "-"):
+            checks.append(("orchestrateur_sans_tache", "Orchestrateur TORC sans tache rattachee (task_ref vide/N-A) : verifier le cadrage avec l'exploitant."))
         else:
             # E4 (lecture seule) : la tache citee doit exister au catalogue ; et un
             # orchestrateur qui n'a produit AUCUN jalon apres 8 verdicts est signale.
@@ -3130,10 +3138,10 @@ class Supervisor:
                 import task_catalog
             except ImportError:  # pragma: no cover
                 from . import task_catalog
-            if task_catalog.status_of(task_id) is None:
+            if task_catalog.status_of(task_ref) is None:
                 checks.append(("tache_inconnue_catalogue",
                                "Orchestrateur TORC rattache a %s, tache ABSENTE du catalogue TASKS.yaml "
-                               "(lecture seule) : rattachement a verifier." % task_id))
+                               "(lecture seule) : rattachement a verifier." % task_ref))
             if session.get("judge_turn_count", 0) >= 8 and not (session.get("session_journal") or []):
                 checks.append(("orchestrateur_sans_production",
                                "Orchestrateur TORC : %d verdicts sans aucun jalon journalise — activite "

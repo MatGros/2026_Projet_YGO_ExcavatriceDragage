@@ -44,7 +44,7 @@ def test_torc_surveillance(tmp_path, monkeypatch):
         # ils se cloturent par decision humaine — regle 10).
         session['mission'] = 'Orchestrer le lot T429'
         session['mission_structure'] = dict(primary_goal='Orchestrer T429', criteria='plan vert',
-                                            scope_permissions='DOC/', task_id='T429')
+                                            scope_permissions='DOC/', task_ref='T429')
         svc._detect_torc_coherence(session)
         assert len(_torc_alerts(session)) == count
 

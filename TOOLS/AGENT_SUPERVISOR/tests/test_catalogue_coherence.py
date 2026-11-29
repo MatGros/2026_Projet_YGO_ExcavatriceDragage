@@ -42,7 +42,7 @@ def test_catalogue_lecture_seule(tmp_path, monkeypatch):
         session['alias'] = 'TORC-CC10'
         session['mission'] = 'Orchestrer'
         session['mission_structure'] = dict(primary_goal='x', criteria='y', scope_permissions='z',
-                                            task_id='T999')
+                                            task_ref='T999')
         svc._detect_torc_coherence(session)
         assert _categories(session, 'tache_inconnue_catalogue'), 'tache absente du catalogue constatee'
         # idempotent
@@ -50,7 +50,7 @@ def test_catalogue_lecture_seule(tmp_path, monkeypatch):
         assert len(_categories(session, 'tache_inconnue_catalogue')) == 1
 
         # Production : 8 verdicts sans jalon -> constat ; catalogue jamais ecrit.
-        session['mission_structure']['task_id'] = 'T429'
+        session['mission_structure']['task_ref'] = 'T429'
         session['judge_turn_count'] = 8
         svc._detect_torc_coherence(session)
         assert _categories(session, 'orchestrateur_sans_production'), 'activite sans production constatee'

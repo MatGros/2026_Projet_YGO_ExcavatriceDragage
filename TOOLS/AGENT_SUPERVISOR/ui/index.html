@@ -768,6 +768,8 @@ function setupDashboardLayout(){
  flow.innerHTML='<div class="flow-title"><div><h2 id="flow-heading">Trajet des messages</h2><small>Active une étape pour voir ses détails ; le panneau reste repliable.</small></div><span id="flow-state" class="status">En attente</span></div><div class="flow-grid"><button type="button" class="flow-step" aria-pressed="false" data-flow-node="source"><span class="flow-icon">💬</span><strong>Chat surveillé</strong><small>consignes utilisateur + réponses</small></button><button type="button" class="flow-step" aria-pressed="false" data-flow-node="collector"><span class="flow-icon">📥</span><strong>Collecteur partagé</strong><small>lecture locale · sans modèle</small></button><button type="button" class="flow-step" aria-pressed="false" data-flow-node="context"><span class="flow-icon">🧵</span><strong>Contexte de session</strong><small>rôles conservés · isolé</small></button><button type="button" class="flow-step" aria-pressed="false" data-flow-node="judge"><span class="flow-icon">⚖️</span><strong>Juge partagé</strong><small>un appel LLM si nouveau message</small></button><button type="button" class="flow-step" aria-pressed="false" data-flow-node="check"><span class="flow-icon">🔎</span><strong>Contrôle</strong><small>citation exacte + limites</small></button><button type="button" class="flow-step" aria-pressed="false" data-flow-node="alerts"><span class="flow-icon">🔔</span><strong>Résultat</strong><small>attente, aucun signal, ou alerte</small></button></div><details id="flow-details" class="flow-details"><summary id="flow-details-summary">ℹ️ Cliquer sur une étape pour ouvrir ses détails</summary><div id="flow-detail-content" class="flow-detail-content" aria-live="polite"></div></details><div class="flow-foot"><span>↶</span><span><b>Tri rapide à l’étude — inactif :</b> aucun classificateur léger ne tourne actuellement. Le juge LLM reste le seul composant d’analyse.</span><span class="flow-feedback">Ton retour alimente le contexte suivant</span></div>';
  const app=element('div',undefined,'app-shell'),side=element('aside',undefined,'app-sidebar');
  const disconnectedAlert=element('div','⚠️ SUPERVISION INTERROMPUE — DÉCONNECTÉ','sidebar-disconnected-banner');disconnectedAlert.id='sidebar-disconnected';disconnectedAlert.hidden=true;side.append(disconnectedAlert);
+// M19/R21 : statut de migration (fichier separe, expire 24 h) — visible, sans changer l etat.
+const migrationBanner=element('div','','sidebar-disconnected-banner');migrationBanner.id='migration-banner';migrationBanner.hidden=true;side.append(migrationBanner);
  const brand=element('div',undefined,'app-brand'),mark=element('span','🛡️','mark');brand.append(mark,element('span','Agent Supervisor'));side.append(brand);
  const nav=element('nav',undefined,'app-nav');nav.setAttribute('aria-label','Vues du superviseur');
  for(const [id,label] of [['monitor','◉  Suivi'],['connect','＋  Connecter'],['settings','⚙  Paramètres']]){const button=element('button',label);button.type='button';button.dataset.view=id;if(id==='monitor')button.classList.add('active');button.addEventListener('click',()=>showDashboardView(id));nav.append(button);}side.append(nav);
@@ -1272,8 +1274,17 @@ function renderCollectorCockpit(snapshot,sessions){
   }
  }
 }
+function renderMigrationBanner(migration){
+ const banner=byId('migration-banner');if(!banner)return;
+ const status=String(migration.status||'');
+ if(!status||migration.expire||!['en_cours','reussie','echec'].includes(status)){banner.hidden=true;return;}
+ const labels={en_cours:'MIGRATION EN COURS',reussie:'MIGRATION RÉUSSIE',echec:'MIGRATION EN ÉCHEC'};
+ const details=[migration.etape?('étape : '+migration.etape):'',migration.cause?('cause : '+migration.cause):'',migration.backup?('sauvegarde : '+migration.backup):''].filter(Boolean).join(' · ');
+ banner.textContent=labels[status]+(details?' — '+details:'');banner.hidden=false;
+}
 function render(snapshot,force=false){
  lastSnapshot=snapshot;
+ renderMigrationBanner(snapshot.migration||{});
  byId('service-state').textContent=snapshot.running?'Démarré':'Arrêté';
  byId('service-state').className='status'+(snapshot.running?'':' warn');
  const version=byId('service-version');version.textContent=!snapshot.service_version?'Ancienne version : redémarrage nécessaire':snapshot.update_available?'Mise à jour du service disponible : redémarrage nécessaire':snapshot.update_available===null?'Version non vérifiable':'Service '+snapshot.service_version+' · '+snapshot.build_id+' · interface '+(snapshot.ui_build_id||'ancienne')+' · à jour';version.className='status'+(!snapshot.service_version||snapshot.update_available!==false?' warn':'');
