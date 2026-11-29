@@ -1032,6 +1032,20 @@ def build_window_summary(items) -> str:
     return summary
 
 
+OBJECTIVE_HISTORY_MAX = 100
+OBJECTIVE_FIELDS = ("primary_goal", "criteria", "scope_permissions")
+
+
+def objective_cadrage(session) -> dict:
+    structure = session.get("mission_structure") or {}
+    return {field: str(structure.get(field) or "").strip() for field in OBJECTIVE_FIELDS}
+
+
+def objective_changed_fields(before: dict, after: dict) -> list:
+    return [field for field in OBJECTIVE_FIELDS
+            if str(before.get(field) or "").strip() != str(after.get(field) or "").strip()]
+
+
 def build_memory_injection_notice(session, settings) -> tuple:
     """R29/E1.1 (2026-11-29) : la memoire longue entre ENFIN dans le jugement — les K derniers
     RESUMES de fenetres recyclees, marques DONNEES (jamais consignes), budget borne et
@@ -1367,6 +1381,10 @@ class Supervisor:
                 session["initial_mission"] = self._mission(value.get("initial_mission", value.get("mission", "")))
                 session["mission_updated_at"] = value.get("mission_updated_at")
                 session["mission_structure"] = validate_mission_structure(value.get("mission_structure", {}))
+                # R29/E2 : historique des changements d'objectif (borne 100, jamais devine).
+                history = value.get("objective_history") or []
+                session["objective_history"] = [dict(item) for item in history
+                                                if isinstance(item, dict)][-OBJECTIVE_HISTORY_MAX:]
                 session["mission_structure_updated_at"] = value.get("mission_structure_updated_at")
                 # T429 : qui a ecrit la fiche ? (exploitant = confirme ; contrat/mission = deduit)
                 origin = str(value.get("origin") or "exploitant").strip().lower()
@@ -1922,7 +1940,7 @@ class Supervisor:
         if self.load_error:
             raise ValueError("Configuration illisible : ecriture refusee pour proteger les donnees existantes")
         data = dict(model=self.model, allow_cloud=self.allow_cloud, judge_settings=self.judge_settings, sessions=[
-            {key: value.get(key, False if key == "closed" else None) for key in ("id", "platform", "native_id", "alias", "display_title", "task_id", "task_title", "mission", "initial_mission", "mission_updated_at", "mission_structure", "mission_structure_origin", "mission_structure_updated_at", "alerts", "source_checkpoint", "source_event_index", "context_revision", "analyzed_revision", "context", "context_truncated", "messages_observed", "memory", "recovery", "enabled", "events", "framing", "source_generation", "acquired_proofs", "session_journal", "judge_turn_count", "closed")} for value in self.sessions.values()])
+            {key: value.get(key, False if key == "closed" else None) for key in ("id", "platform", "native_id", "alias", "display_title", "task_id", "task_title", "mission", "initial_mission", "mission_updated_at", "mission_structure", "mission_structure_origin", "mission_structure_updated_at", "objective_history", "alerts", "source_checkpoint", "source_event_index", "context_revision", "analyzed_revision", "context", "context_truncated", "messages_observed", "memory", "recovery", "enabled", "events", "framing", "source_generation", "acquired_proofs", "session_journal", "judge_turn_count", "closed")} for value in self.sessions.values()])
         if self.persist_chat:
             data['chat_histories'] = {('global' if key is None else key): value for key, value in self._chat_histories.items()}
         self.state_path.parent.mkdir(parents=True, exist_ok=True)
@@ -2200,10 +2218,16 @@ class Supervisor:
                 session = self.sessions.get(command.get("id"))
                 if not session:
                     raise ValueError("Session introuvable")
+                # R29/E2 : diff date AVANT ecrasement (ecritures service/contrat exclues).
+                before_cadrage = objective_cadrage(session)
                 session["mission_structure"] = validate_mission_structure(command.get("structure"))
                 session["mission_structure_updated_at"] = timestamp()
                 session["generation"] += 1
                 record_event(session, "mission_structure_updated", "Fiche structuree modifiee", timestamp())
+                self._record_objective_change(
+                    session, before_cadrage, objective_cadrage(session),
+                    command.get("by") or ("service" if str(command.get("origin") or "") in ("contrat", "service") else "exploitant"),
+                    command.get("motif") or command.get("rationale") or "")
                 # The generation bump discards an in-flight verdict: requeue so analysis is not stuck.
                 if self.running and session["enabled"] and session["mission"] and session["context"] and session["id"] not in self._queued:
                     self._queue.append(session["id"]); self._queued.add(session["id"])
@@ -2476,9 +2500,15 @@ class Supervisor:
                 self._queued.discard(sid)
                 self._queue = deque(x for x in self._queue if x != sid)
                 if action == "set_mission":
+                    before_mission = str(session.get("mission") or "")
                     session["mission"] = self._mission(command.get("mission"))
                     session["mission_updated_at"] = timestamp()
                     session["analysis_state"] = "waiting" if session["mission"] else "context_required"
+                    # R29/E2 : un changement de mission texte EST un changement d'objectif.
+                    if before_mission.strip() != session["mission"].strip():
+                        self._record_objective_change(
+                            session, {"primary_goal": before_mission}, {"primary_goal": session["mission"]},
+                            command.get("by") or "exploitant", command.get("motif") or "")
                 elif action == "remove":
                     del self.sessions[sid]
                     self._chat_histories.pop(sid, None)
@@ -2911,6 +2941,65 @@ class Supervisor:
                 record_event(session, "memory_archived_on_start",
                              "%d element(s) de memoire longue verses dans l'archive interrogeable"
                              % len(missing), timestamp())
+
+    def _record_objective_change(self, session, before, after, author, motif=""):
+        """R29/E2 (2026-11-29) : DIFF DATE a chaque ecriture d'objectif — le systeme VOIT
+        un changement de cap au lieu d'attendre que l'humain le signale.
+        Regles : (1) une validation 'accepte' si auteur exploitant + motif date, sinon
+        'a_justifier' (l'humain tranche) ; (2) >=2 champs changes OU perimetre modifie ->
+        UNE proposition de sous-tache (jamais ecrite dans TASKS.yaml) ; (3) les ecritures
+        du SERVICE (socle, origin=contrat/service) ne comptent pas ; (4) idempotent :
+        sans changement reel, aucun evenement."""
+        author = str(author or "exploitant").strip().lower()
+        if author in ("service", "contrat"):
+            return None
+        # Etablissement initial (fiche vide -> premiere valeur) : ce n'est pas un CHANGEMENT.
+        if not any(str(before.get(field) or "").strip() for field in OBJECTIVE_FIELDS):
+            return None
+        changed = objective_changed_fields(before, after)
+        if not changed:
+            return None
+        motif = " ".join(str(motif or "").split())
+        validation = "accepte" if author in ("exploitant", "humain") and motif else "a_justifier"
+        entry = dict(at=timestamp(), author=author, motif=motif[:300], changed_fields=changed,
+                     before={field: str(before.get(field) or "")[:400] for field in changed},
+                     after={field: str(after.get(field) or "")[:400] for field in changed},
+                     validation=validation)
+        if len(changed) >= 2 or "scope_permissions" in changed:
+            proposal = "Sous-tache proposee : recadrage (" + ", ".join(changed) + ") — a arbitrer par l'exploitant"
+            entry["sous_tache_proposee"] = proposal
+            record_event(session, "sous_tache_proposee", proposal, timestamp())
+        history = session.setdefault("objective_history", [])
+        history.append(entry)
+        del history[:-OBJECTIVE_HISTORY_MAX]
+        record_event(session, "objectif_modifie",
+                     "Objectif modifie par %s (%s) : %s%s" % (
+                         author, ", ".join(changed), validation,
+                         (" — motif : " + motif[:160]) if motif else ""),
+                     timestamp())
+        if validation == "a_justifier":
+            fingerprint = hashlib.sha256(
+                ("objectif_modifie\n" + str(session.get("id")) + "\n" + ",".join(changed) + "\n"
+                 + str(after.get("primary_goal"))[:200]).encode()).hexdigest()
+            if not any(a.get("fingerprint") == fingerprint for a in session.get("alerts") or []):
+                text = ("Objectif modifie SANS justification par %s — champs : %s. Un changement de "
+                        "cap doit etre valide ou refuse explicitement (decisions humaines datees)."
+                        % (author, ", ".join(changed)))
+                alert = dict(id=fingerprint[:24], fingerprint=fingerprint, model="service",
+                             severity="warning", reason=text, evidence=text,
+                             category="objectif_modifie", title="Objectif modifie sans justification",
+                             created_at=timestamp(), last_occurrence=timestamp(), occurrences=1,
+                             disposition="new", acknowledged_at=None,
+                             workflow=dict(status="informational", delivery_status="not_sent",
+                                           choice=None, rationale="", chosen_at=None, response=""))
+                alert["evidence_provenance"] = evidence_provenance(session, alert.get("evidence"))
+                alert["memory_usage"] = memory_inventory(session, self.judge_settings)
+                session["alerts"].append(alert)
+                prepare_alert(alert)
+                record_event(session, "finding_created", text, timestamp(), alert_id=alert["id"])
+                _trace(event="objectif_modifie", session=str(session.get("id")), champs=",".join(changed),
+                       validation=validation)
+        return entry
 
     def _recycle_context(self, session, popped):
         """R29 (2026-11-22, demande exploitant) : la FENETRE recyclee laisse un RESUME
