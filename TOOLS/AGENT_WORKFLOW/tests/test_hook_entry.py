@@ -65,7 +65,7 @@ def test_prj_codesys_refus_total_sans_phrase(monkeypatch, capsys):
     run("claude", "pre-tool", edit("PRJ_CODESYS/projet.project"), monkeypatch, capsys)
     run("claude", "prompt", prompt("VALIDE /CODE"), monkeypatch, capsys)
     code, out = run("claude", "pre-tool", edit("PRJ_CODESYS/projet.project"), monkeypatch, capsys)
-    assert code == 2 and "REFUSE" in out and "rien n'a ete modifie" in out
+    assert code == 2 and "FORBIDDEN" in out and "rien n'a ete modifie" in out and "Solution" in out
 
 
 @pytest.mark.parametrize("path,phrase", [
@@ -209,7 +209,7 @@ def test_agent_ne_peut_pas_ecrire_les_approbations(monkeypatch, capsys):
     target = str(he.STATE_DIR / "session_claude_s1.json")
     payload = {"session_id": "s1", "tool_name": "Write", "tool_input": {"file_path": target, "content": "{}"}}
     code, out = run("claude", "pre-tool", payload, monkeypatch, capsys)
-    assert code == 2 and "exploitant" in out
+    assert code == 2 and "FORBIDDEN" in out
 
 
 # --- worktree -------------------------------------------------------------------------
@@ -391,7 +391,7 @@ def test_revue_commandes_detectees(command, phrase, monkeypatch, capsys):
 def test_revue_effacement_racine_refuse(command, monkeypatch, capsys):   # [DS2]
     payload = {"session_id": "rv", "tool_name": "Bash", "tool_input": {"command": command}}
     code, out = run("claude", "pre-tool", payload, monkeypatch, capsys)
-    assert code == 2 and "racine" in out
+    assert code == 2 and "FORBIDDEN" in out and "root" in out
 
 
 @pytest.mark.parametrize("command", [
@@ -471,7 +471,7 @@ def test_etat_ecriture_par_redirection_refusee(monkeypatch, capsys):
     payload = {"session_id": "fp", "tool_name": "Bash",
                "tool_input": {"command": f'echo x > "{state}/global_approvals.json"'}}
     code, out = run("claude", "pre-tool", payload, monkeypatch, capsys)
-    assert code == 2 and "REFUSE" in out
+    assert code == 2 and "FORBIDDEN" in out
 
 
 

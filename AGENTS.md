@@ -39,6 +39,8 @@ DSH plugin `TOOLS/AGENT_WORKFLOW/dsh_hooks_plugin/` (lié aux profils DSH) · gi
   `VALIDE WORKTREE`, `VALIDE GIT DESTRUCTIF`, `VALIDE COMMIT`, `VALIDE PUSH FORCE`) : l'agent la recopie à
   l'exploitant et attend. Seule cette phrase, écrite par l'exploitant après le blocage, débloque.
   **L'agent ne l'écrit jamais lui-même.** `PRJ_CODESYS/` : refus total.
+- `BLOCKED` = une phrase débloque ; `FORBIDDEN` = aucune phrase : l'agent ne laisse pas en plan, il
+  propose la solution manuelle affichée et demande à l'exploitant de l'informer une fois faite.
 - Garde anti-accident, pas barrière de sécurité. Commit `wip(...)` ou `checkpoint` : passe toujours.
 
 ### 2. 📚 Socle minimal & restitution (≤ 10 lignes, zéro bannière épaisse)

@@ -324,14 +324,20 @@ def block(message: str) -> int:
     return 2
 
 
+def forbid(what: str, solution: str) -> int:
+    """Refus total : aucune phrase ne debloque, mais l'agent propose la solution et demande d'etre informe."""
+    return block(f"Demande non acceptee - rien n'a ete modifie.\nFORBIDDEN : {what}\n"
+                 f"Validation impossible. Solution : {solution}")
+
+
 def ask_phrase(cli: str, session: str, key: str, what: str, phrase: str) -> int:
     try:
         note_block(cli, session, key)
     except OSError:
         pass  # [DS23] etat non inscriptible : on bloque quand meme
     log(dict(cli=cli, session=session, decision="block", key=key, what=what))
-    return block(f"BLOQUE - rien n'a ete modifie.\nAction tentee : {what}\n"
-                 f"Pour autoriser, l'exploitant repond seul sur une ligne : {phrase}")
+    return block(f"Demande non acceptee - rien n'a ete modifie.\nBLOCKED : {what}\n"
+                 f"Pour autoriser, repondre seul sur une ligne : {phrase}")
 
 
 # ---------------------------------------------------------------- evenements
@@ -387,29 +393,29 @@ def on_pre_tool(cli: str, payload: dict, policy: dict) -> int:
     explicit = [p for c in cmds for p in shell_written(c, sweep=False)] + _tool_field_paths(tool_name, tool_input)
     if touches_state(explicit):
         log(dict(cli=cli, session=session, decision="deny", key="state"))
-        return block("REFUSE - rien n'a ete modifie.\nAction tentee : ecrire les approbations des hooks\n"
-                     "Seul l'exploitant autorise, par sa phrase.")
+        return forbid("write hook approvals",
+                      "donner soi-meme la phrase demandee dans le chat ; l'agent ne l'ecrit jamais.")
 
     if is_worktree(tool_name, tool_input, cmds) and not is_granted(cli, session, "worktree"):
         event = policy["events"]["worktree"]
-        return ask_phrase(cli, session, "worktree", "creer un worktree", event["phrase"])
+        return ask_phrase(cli, session, "worktree", "create a git worktree", event["phrase"])
 
     if any(GIT_DESTRUCTIVE.search(c) for c in cmds) and not is_granted(cli, session, "git_destructif"):
         event = policy["events"]["git_destructif"]
-        return ask_phrase(cli, session, "git_destructif", f"{event['label']}", event["phrase"])
+        return ask_phrase(cli, session, "git_destructif",
+                          "destructive git command (clean -f / reset --hard / checkout . / stash drop)", event["phrase"])
 
     bypass = policy["shell_bypass"]
     if any(p.casefold() in c.casefold() for c in cmds for p in bypass["patterns"]) or \
             any(COMMIT_NOVERIFY.search(c) for c in cmds):
         zone = next(z for z in policy["zones"] if z["id"] == bypass["zone"])
         if not is_granted(cli, session, zone["id"]):
-            return ask_phrase(cli, session, zone["id"], f"desactiver les hooks git (zone : {zone['label']})",
-                              zone["phrase"])
+            return ask_phrase(cli, session, zone["id"], f"disable git hooks (zone : {zone['label']})", zone["phrase"])
 
     if any(ROOT_WIPE.search(c) for c in cmds):
         log(dict(cli=cli, session=session, decision="deny", key="root_wipe"))
-        return block("REFUSE - rien n'a ete modifie.\nAction tentee : effacer la racine du depot (rm -rf . / *)\n"
-                     "Aucune phrase ne l'autorise.")
+        return forbid("wipe repository root (rm -rf . / *)",
+                      "si c'est vraiment voulu, le faire manuellement, puis informer l'agent.")
 
     for raw in paths:
         rel = relative(raw)
@@ -420,10 +426,10 @@ def on_pre_tool(cli: str, payload: dict, policy: dict) -> int:
             continue
         if zone["mode"] == "deny":
             log(dict(cli=cli, session=session, decision="deny", key=zone["id"], path=rel))
-            return block(f"REFUSE - rien n'a ete modifie.\nAction tentee : ecrire {rel} (zone : {zone['label']})\n"
-                         "Aucune phrase ne l'autorise : a faire par l'exploitant dans l'IDE.")
+            return forbid(f"write {rel} (zone : {zone['label']})",
+                          "faire la modification dans l'IDE CODESYS, puis informer l'agent.")
         if not is_granted(cli, session, zone["id"]):
-            return ask_phrase(cli, session, zone["id"], f"ecrire {rel} (zone : {zone['label']})", zone["phrase"])
+            return ask_phrase(cli, session, zone["id"], f"write {rel} (zone : {zone['label']})", zone["phrase"])
     return 0
 
 
@@ -506,7 +512,7 @@ def on_stop(cli: str, payload: dict, policy: dict) -> int:
     state["fin_lot_blocks"] = count + 1
     _write(path, state)
     event = policy["events"]["fin_lot"]
-    return ask_phrase(cli, session, "fin_lot", f"declarer le lot termine (controles rouges : {', '.join(problems)})",
+    return ask_phrase(cli, session, "fin_lot", f"declare lot complete (red checks : {', '.join(problems)})",
                       event["phrase"])
 
 
@@ -531,9 +537,9 @@ def on_commit_msg(payload_path: str, policy: dict) -> int:
         return 0
     note_global_block("commit")
     log(dict(cli="git", decision="block", key="commit", problems=problems))
-    return block(f"BLOQUE - commit non cree.\nAction tentee : commit propre avec controles rouges "
+    return block(f"Demande non acceptee - commit non cree.\nBLOCKED : commit with red checks "
                  f"({', '.join(problems)})\n"
-                 f"Pour autoriser, l'exploitant repond seul sur une ligne : {event['phrase']} "
+                 f"Pour autoriser, repondre seul sur une ligne : {event['phrase']} "
                  "(ou commit 'wip(...)' = sauvegarde sans controle)")
 
 
@@ -556,8 +562,8 @@ def on_pre_push(stdin_text: str, policy: dict) -> int:
         return 0
     note_global_block("push_force")
     log(dict(cli="git", decision="block", key="push_force", refs=forced))
-    return block(f"BLOQUE - rien n'a ete pousse.\nAction tentee : push force sur {', '.join(forced)}\n"
-                 f"Pour autoriser, l'exploitant repond seul sur une ligne : {event['phrase']}")
+    return block(f"Demande non acceptee - rien n'a ete pousse.\nBLOCKED : force push on {', '.join(forced)}\n"
+                 f"Pour autoriser, repondre seul sur une ligne : {event['phrase']}")
 
 
 # ---------------------------------------------------------------- main
