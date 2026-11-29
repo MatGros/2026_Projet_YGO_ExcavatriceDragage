@@ -1,0 +1,20 @@
+# Serveurs du projet, lances et suivis dans une seule fenetre mprocs.
+# Lancement : depuis la racine du depot, commande  mprocs -c TOOLS\PROJECT_WORKSPACE\serveurs\mprocs.yaml
+# Chaque processus lance le .bat ou la commande existante (les messages de demarrage restent dans ses logs).
+# Raccourcis par defaut de mprocs : j/k = choisir, s = demarrer, x = arreter, r = redemarrer, C-a = changer de focus, q = quitter.
+
+procs:
+  Statut:
+    cmd: ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "TOOLS\\PROJECT_WORKSPACE\\serveurs\\statut_serveurs.ps1"]
+
+  Task Manager:
+    cmd: ["cmd", "/c", "TOOLS\\TASK_MANAGER\\LANCER_TASK_MANAGER.bat"]
+
+  Superviseur:
+    cmd: ["cmd", "/c", "TOOLS\\AGENT_SUPERVISOR\\LANCER_SUPERVISEUR.bat"]
+
+  OmniRoute:
+    cmd: ["cmd", "/c", "set OMNIROUTE_SERVER_HOST=127.0.0.1&& omniroute"]
+
+  DSH:
+    cmd: ["ollama", "launch", "dsh", "--model", "deepseek-v4.1-flash:cloud"]
