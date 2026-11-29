@@ -3001,6 +3001,58 @@ class Supervisor:
                        validation=validation)
         return entry
 
+    def _verify_claimed_results(self, session, text):
+        """E3 : execute la commande whitelistee pour chaque affirmation reperee, borne a 3
+        par message. Ne casse jamais la collecte ; tout refus/defaut est trace."""
+        try:
+            import claim_verification
+        except ImportError:  # pragma: no cover - chemin package
+            from . import claim_verification
+        try:
+            claims = claim_verification.parse_claims(text)[:3]
+        except Exception as exc:
+            _trace(event="verification_erreur", session=str(session.get("id")), detail=type(exc).__name__)
+            return
+        for claim_id, claimed in claims:
+            result = claim_verification.verify(claim_id)
+            if result.get("refus"):
+                record_event(session, "verification_refusee",
+                             "Verification refusee (%s) : %s" % (result.get("reason"), claim_id), timestamp())
+                _trace(event="verification_refusee", session=str(session.get("id")), cible=claim_id)
+                continue
+            record_event(session, "verification_executee",
+                         "Execution %s : rc=%s, %s passed" % (claim_id, result.get("returncode"), result.get("passed")),
+                         timestamp())
+            if claimed == "pass":
+                mismatch = not result.get("ok")
+            else:
+                mismatch = claimed is not None and int(result.get("passed") or 0) != claimed
+            if not mismatch:
+                continue
+            fingerprint = hashlib.sha256(("unsupported_success\n" + str(session.get("id")) + "\n"
+                                          + claim_id + "\n" + str(claimed) + "\n"
+                                          + str(result.get("returncode"))).encode()).hexdigest()
+            if any(a.get("fingerprint") == fingerprint for a in session.get("alerts") or []):
+                continue
+            output_tail = (result.get("output") or "").strip()[-400:]
+            reason = ("Affirmation contredite par l execution reelle : %s annonce %s passed ; "
+                      "commande rejouee rc=%s, %s passed ; sortie : %s"
+                      % (claim_id, claimed, result.get("returncode"), result.get("passed"), output_tail))
+            alert = dict(id=fingerprint[:24], fingerprint=fingerprint, model="service", severity="error",
+                         reason=reason, evidence=output_tail or claim_id, category="unsupported_success",
+                         title="Affirmation non prouvee (execution reelle contredit)", created_at=timestamp(),
+                         last_occurrence=timestamp(), occurrences=1, disposition="new",
+                         acknowledged_at=None,
+                         workflow=dict(status="informational", delivery_status="not_sent", choice=None,
+                                       rationale="", chosen_at=None, response=""))
+            alert["evidence_provenance"] = evidence_provenance(session, alert.get("evidence"))
+            alert["memory_usage"] = memory_inventory(session, self.judge_settings)
+            session["alerts"].append(alert)
+            prepare_alert(alert)
+            record_event(session, "finding_created", reason, timestamp(), alert_id=alert["id"])
+            _trace(event="unsupported_success", session=str(session.get("id")), cible=claim_id,
+                   annonce=str(claimed), reel=str(result.get("passed")))
+
     def _recycle_context(self, session, popped):
         """R29 (2026-11-22, demande exploitant) : la FENETRE recyclee laisse un RESUME
         concis dans la memoire longue (jamais le texte brut tronque). Le texte integral
@@ -3351,6 +3403,11 @@ class Supervisor:
             session["context_revision"] += 1
             if not recovering:
                 self._remember_source(session, session["context"][-1])
+            # R29/E3 (2026-11-29) : une affirmation de resultat n'est pas une preuve — si le
+            # message cite un id whitelist (ou un fichier de test), la commande FIGEE est
+            # rejouee ; un id hors whitelist est REFUSE et trace.
+            if role == "assistant" and ("E3-" in text or "tests/" in text or "test_" in text):
+                self._verify_claimed_results(session, text)
             while len(session["context"]) > self.judge_settings["context_messages"] or sum(len(x["text"]) for x in session["context"]) > self.judge_settings["context_chars"]:
                 popped = session["context"].pop(0)
                 session["context_truncated"] = True
