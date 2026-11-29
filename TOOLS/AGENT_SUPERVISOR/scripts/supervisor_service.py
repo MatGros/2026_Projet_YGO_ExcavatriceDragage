@@ -3053,6 +3053,42 @@ class Supervisor:
             _trace(event="unsupported_success", session=str(session.get("id")), cible=claim_id,
                    annonce=str(claimed), reel=str(result.get("passed")))
 
+    def _detect_torc_coherence(self, session):
+        """R29/E4 (2026-11-29) : l'orchestrateur TORC est SURVEILLE mecaniquement, pas quand
+        l'exploitant le signale. Constats dedoublonnes (fingerprint) :
+        - sans objectif : mission vide ;
+        - sans tache : fiche structuree absente ou task_id vide/N-A.
+        La reprise reste une PROPOSITION (flux existant) ; TASKS.yaml n'est jamais ecrit."""
+        if not is_orchestrator_session(session):
+            return
+        checks = []
+        mission = str(session.get("mission") or "").strip()
+        if not mission:
+            checks.append(("orchestrateur_sans_objectif", "Orchestrateur TORC sans objectif : la mission est vide — aucune production ne peut etre evaluee."))
+        structure = session.get("mission_structure") or {}
+        task_id = str(structure.get("task_id") or "").strip()
+        if not structure or task_id in ("", "N/A", "n/a", "-"):
+            checks.append(("orchestrateur_sans_tache", "Orchestrateur TORC sans tache rattachee (task_id vide/N-A) : verifier le cadrage avec l'exploitant."))
+        for category, text in checks:
+            fingerprint = hashlib.sha256((category + "\n" + str(session.get("id")) + "\n"
+                                          + hashlib.sha256((mission + json.dumps(structure, sort_keys=True, ensure_ascii=False)).encode()).hexdigest()[:16]).encode()).hexdigest()
+            if any(a.get("fingerprint") == fingerprint for a in session.get("alerts") or []):
+                continue
+            alert = dict(id=fingerprint[:24], fingerprint=fingerprint, model="service", severity="warning",
+                         reason=text, evidence=text, category=category,
+                         title=("Orchestrateur sans objectif" if category == "orchestrateur_sans_objectif"
+                                else "Orchestrateur sans tache"),
+                         created_at=timestamp(), last_occurrence=timestamp(), occurrences=1,
+                         disposition="new", acknowledged_at=None,
+                         workflow=dict(status="informational", delivery_status="not_sent", choice=None,
+                                       rationale="", chosen_at=None, response=""))
+            alert["evidence_provenance"] = evidence_provenance(session, alert.get("evidence"))
+            alert["memory_usage"] = memory_inventory(session, self.judge_settings)
+            session["alerts"].append(alert)
+            prepare_alert(alert)
+            record_event(session, "finding_created", text, timestamp(), alert_id=alert["id"])
+            _trace(event=category, session=str(session.get("id")))
+
     def _recycle_context(self, session, popped):
         """R29 (2026-11-22, demande exploitant) : la FENETRE recyclee laisse un RESUME
         concis dans la memoire longue (jamais le texte brut tronque). Le texte integral
@@ -3745,6 +3781,8 @@ class Supervisor:
                                          refs=[f["path"] for f in dossier["fichiers"][-5:]])
                         # M15/R17 : le role coordination est annonce au juge, il ne se devine pas.
                         if is_orchestrator_session(session):
+                            # E4 : garde-fous TORC (sans objectif / sans tache) verifies a CHAQUE verdict.
+                            self._detect_torc_coherence(session)
                             notices.append(dict(role="context_notice", text=ORCHESTRATOR_JUDGE_NOTICE))
                         # R29 (2026-11-22) : tout juge sait que la memoire longue est
                         # RECHERCHABLE — il cherche au lieu de supposer, et cite la source.
