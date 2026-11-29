@@ -65,7 +65,7 @@ def test_prj_codesys_refus_total_sans_phrase(monkeypatch, capsys):
     run("claude", "pre-tool", edit("PRJ_CODESYS/projet.project"), monkeypatch, capsys)
     run("claude", "prompt", prompt("VALIDE /CODE"), monkeypatch, capsys)
     code, out = run("claude", "pre-tool", edit("PRJ_CODESYS/projet.project"), monkeypatch, capsys)
-    assert code == 2 and "interdite" in out
+    assert code == 2 and "REFUSE" in out and "rien n'a ete modifie" in out
 
 
 @pytest.mark.parametrize("path,phrase", [

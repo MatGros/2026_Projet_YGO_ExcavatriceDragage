@@ -1,4 +1,5 @@
 """Garde-fous statusline : workflow attesté par le harnais + repère git compact (13/11/2026)."""
+import pytest
 import hashlib
 import json
 import os
@@ -171,7 +172,7 @@ def test_workflow_state_etape_rejects_an_unknown_step(monkeypatch, tmp_path):
 
 def test_attestation_hook_writes_conformity_counters(monkeypatch, tmp_path):
     """Le hook Stop constate le bandeau + le pied du dernier tour et tient un compteur."""
-    import hook_workflow_attest
+    hook_workflow_attest = pytest.importorskip("hook_workflow_attest")  # archive le 2026-11-29 (hooks v1)
 
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     key = "session-attest-01"
@@ -197,7 +198,7 @@ def test_attestation_hook_writes_conformity_counters(monkeypatch, tmp_path):
 def test_attestation_hook_marks_a_turn_without_banner_as_non_conforme(monkeypatch, tmp_path):
     import io
 
-    import hook_workflow_attest
+    hook_workflow_attest = pytest.importorskip("hook_workflow_attest")  # archive le 2026-11-29 (hooks v1)
 
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     key = "session-attest-02"

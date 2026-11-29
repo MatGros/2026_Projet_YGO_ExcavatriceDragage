@@ -320,7 +320,8 @@ def ask_phrase(cli: str, session: str, key: str, what: str, phrase: str) -> int:
     except OSError:
         pass  # [DS23] etat non inscriptible : on bloque quand meme
     log(dict(cli=cli, session=session, decision="block", key=key, what=what))
-    return block(f"{what} : bloque.\nPour autoriser, l'exploitant repond (seul sur la ligne) : {phrase}")
+    return block(f"BLOQUE - rien n'a ete modifie.\nAction tentee : {what}\n"
+                 f"Pour autoriser, l'exploitant repond seul sur une ligne : {phrase}")
 
 
 # ---------------------------------------------------------------- evenements
@@ -373,26 +374,29 @@ def on_pre_tool(cli: str, payload: dict, policy: dict) -> int:
 
     if touches_state(paths):
         log(dict(cli=cli, session=session, decision="deny", key="state"))
-        return block("Les approbations des hooks ne s'ecrivent que par l'exploitant : action refusee.")
+        return block("REFUSE - rien n'a ete modifie.\nAction tentee : ecrire les approbations des hooks\n"
+                     "Seul l'exploitant autorise, par sa phrase.")
 
     if is_worktree(tool_name, tool_input, cmds) and not is_granted(cli, session, "worktree"):
         event = policy["events"]["worktree"]
-        return ask_phrase(cli, session, "worktree", event["label"], event["phrase"])
+        return ask_phrase(cli, session, "worktree", "creer un worktree", event["phrase"])
 
     if any(GIT_DESTRUCTIVE.search(c) for c in cmds) and not is_granted(cli, session, "git_destructif"):
         event = policy["events"]["git_destructif"]
-        return ask_phrase(cli, session, "git_destructif", event["label"], event["phrase"])
+        return ask_phrase(cli, session, "git_destructif", f"{event['label']}", event["phrase"])
 
     bypass = policy["shell_bypass"]
     if any(p.casefold() in c.casefold() for c in cmds for p in bypass["patterns"]) or \
             any(COMMIT_NOVERIFY.search(c) for c in cmds):
         zone = next(z for z in policy["zones"] if z["id"] == bypass["zone"])
         if not is_granted(cli, session, zone["id"]):
-            return ask_phrase(cli, session, zone["id"], "Desactivation des hooks", zone["phrase"])
+            return ask_phrase(cli, session, zone["id"], f"desactiver les hooks git (zone : {zone['label']})",
+                              zone["phrase"])
 
     if any(ROOT_WIPE.search(c) for c in cmds):
         log(dict(cli=cli, session=session, decision="deny", key="root_wipe"))
-        return block("Suppression a la racine du depot (rm -rf . / *) : interdite aux agents.")
+        return block("REFUSE - rien n'a ete modifie.\nAction tentee : effacer la racine du depot (rm -rf . / *)\n"
+                     "Aucune phrase ne l'autorise.")
 
     for raw in paths:
         rel = relative(raw)
@@ -403,10 +407,10 @@ def on_pre_tool(cli: str, payload: dict, policy: dict) -> int:
             continue
         if zone["mode"] == "deny":
             log(dict(cli=cli, session=session, decision="deny", key=zone["id"], path=rel))
-            return block(f"{rel} : ecriture interdite aux agents ({zone['label']}). "
-                         "L'exploitant travaille dans l'IDE.")
+            return block(f"REFUSE - rien n'a ete modifie.\nAction tentee : ecrire {rel} (zone : {zone['label']})\n"
+                         "Aucune phrase ne l'autorise : a faire par l'exploitant dans l'IDE.")
         if not is_granted(cli, session, zone["id"]):
-            return ask_phrase(cli, session, zone["id"], f"Modification de {rel}", zone["phrase"])
+            return ask_phrase(cli, session, zone["id"], f"ecrire {rel} (zone : {zone['label']})", zone["phrase"])
     return 0
 
 
@@ -489,7 +493,8 @@ def on_stop(cli: str, payload: dict, policy: dict) -> int:
     state["fin_lot_blocks"] = count + 1
     _write(path, state)
     event = policy["events"]["fin_lot"]
-    return ask_phrase(cli, session, "fin_lot", f"{event['label']} ({', '.join(problems)})", event["phrase"])
+    return ask_phrase(cli, session, "fin_lot", f"declarer le lot termine (controles rouges : {', '.join(problems)})",
+                      event["phrase"])
 
 
 def on_commit_msg(payload_path: str, policy: dict) -> int:
@@ -513,9 +518,10 @@ def on_commit_msg(payload_path: str, policy: dict) -> int:
         return 0
     note_global_block("commit")
     log(dict(cli="git", decision="block", key="commit", problems=problems))
-    return block(f"{event['label']} ({', '.join(problems)}) : bloque.\n"
-                 f"Pour forcer, l'exploitant repond (seul sur la ligne) : {event['phrase']}\n"
-                 "(ou nommer le commit 'wip(...)' : sauvegarde, sans controle)")
+    return block(f"BLOQUE - commit non cree.\nAction tentee : commit propre avec controles rouges "
+                 f"({', '.join(problems)})\n"
+                 f"Pour autoriser, l'exploitant repond seul sur une ligne : {event['phrase']} "
+                 "(ou commit 'wip(...)' = sauvegarde sans controle)")
 
 
 def on_pre_push(stdin_text: str, policy: dict) -> int:
@@ -537,8 +543,8 @@ def on_pre_push(stdin_text: str, policy: dict) -> int:
         return 0
     note_global_block("push_force")
     log(dict(cli="git", decision="block", key="push_force", refs=forced))
-    return block(f"{event['label']} sur {', '.join(forced)} : bloque.\n"
-                 f"Pour autoriser, l'exploitant repond (seul sur la ligne) : {event['phrase']}")
+    return block(f"BLOQUE - rien n'a ete pousse.\nAction tentee : push force sur {', '.join(forced)}\n"
+                 f"Pour autoriser, l'exploitant repond seul sur une ligne : {event['phrase']}")
 
 
 # ---------------------------------------------------------------- main
