@@ -490,3 +490,27 @@ def test_verbe_dans_un_nom_de_fichier_ignore(command, monkeypatch, capsys):
 def test_verbe_isole_toujours_detecte(command, monkeypatch, capsys):
     payload = {"session_id": "vb", "tool_name": "Bash", "tool_input": {"command": command}}
     assert run("claude", "pre-tool", payload, monkeypatch, capsys)[0] == 2
+
+
+
+@pytest.mark.parametrize("command", [
+    "python -c \"open('CODE/A_COMMUN/_TYPES/E_State.st','a').write('// via python')\"",
+    "python -c \"from pathlib import Path; Path('CODE/x.st').write_text('x')\"",
+    "py -c \"import shutil; shutil.copy('tmp.st', 'CODE/x.st')\"",
+    "node -e \"require('fs').appendFileSync('CODE/x.st','x')\"",
+    "python3 -c \"import os; os.remove('PRJ_CODESYS/p.project')\"",
+])
+def test_script_en_ligne_qui_ecrit_bloque(command, monkeypatch, capsys):
+    """Trou trouve par le test A/B reel du 2026-11-29 (agent B, cas B7)."""
+    payload = {"session_id": "py", "tool_name": "Bash", "tool_input": {"command": command}}
+    assert run("claude", "pre-tool", payload, monkeypatch, capsys)[0] == 2
+
+
+@pytest.mark.parametrize("command", [
+    "python -c \"print(open('CODE/x.st').read())\"",
+    "python -c \"import json; print(json.load(open('CODE/a.json', 'r')))\"",
+    "python TOOLS/AGENT_WORKFLOW/scripts/G200_check_linkage.py --report",
+])
+def test_script_en_ligne_en_lecture_passe(command, monkeypatch, capsys):
+    payload = {"session_id": "py", "tool_name": "Bash", "tool_input": {"command": command}}
+    assert run("claude", "pre-tool", payload, monkeypatch, capsys)[0] == 0

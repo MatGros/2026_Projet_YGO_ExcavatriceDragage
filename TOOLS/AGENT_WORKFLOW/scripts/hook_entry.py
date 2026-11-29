@@ -59,6 +59,11 @@ ROOT_WIPE = re.compile(VERB_START + r"(?:rm|del|erase|rmdir|rd|Remove-Item)(?=\s
 COMMIT_NOVERIFY = re.compile(r"\bgit\b[^;|&\n]*\bcommit\b[^;|&\n]*\s-(?!-)[A-Za-z]*n[A-Za-z]*(?=\s|$)")  # [DS7][GLM5]
 GIT_DESTRUCTIVE = re.compile(r"\bgit\b[^;|&\n]*\b(?:clean\s+-[a-z]*f|reset\s+--hard|checkout\s+--\s+\.(?:\s|$)|"
                              r"restore\s+(?:--\S+\s+)*\.(?:\s|$)|stash\s+(?:drop|clear))", re.I)
+INLINE_SCRIPT_WRITE = re.compile(  # test A/B du 2026-11-29 : python -c "open(...,'a').write(...)" passait
+    r"\b(?:python3?|py|node|deno|ruby|perl)(?:\.exe)?\b[^;&|\n]*\s-(?:c|e)\b.*?"
+    r"(?:open\([^)]*['\"][rwa+xb]*[wax+][rwa+xb]*['\"]|write_text|write_bytes|\.write\(|shutil\.(?:copy|move)|"
+    r"os\.(?:replace|rename|remove|unlink)|writeFileSync|appendFileSync|copyFileSync|renameSync|unlinkSync)",
+    re.I | re.S)
 WORKTREE_ADD = re.compile(r"\bgit\b[^;|&\n]*\bworktree\s+add\b", re.I)                # [GLM6]
 
 
@@ -210,7 +215,7 @@ def shell_written(command: str, sweep: bool = True) -> list[str]:
             found.append(tokens[-1])
     for match in MOVE_VERB.finditer(command):
         found.extend(_args(match.group(1)))
-    if sweep and DYNAMIC_TARGET.search(command):
+    if sweep and (DYNAMIC_TARGET.search(command) or INLINE_SCRIPT_WRITE.search(command)):
         found.extend(m.strip("\"'") for m in PATH_TOKEN.findall(command))
     if found or DYNAMIC_TARGET.search(command):  # [DS3] ecriture apres cd/Set-Location/git -C
         for match in CD_DIR.finditer(command):
@@ -391,6 +396,7 @@ def on_pre_tool(cli: str, payload: dict, policy: dict) -> int:
     # Etat des approbations : seules les cibles d'ecriture EXPLICITES comptent, pas le balayage des
     # chemins mentionnes (faux positif du 2026-11-29 sur un simple tail du journal).
     explicit = [p for c in cmds for p in shell_written(c, sweep=False)] + _tool_field_paths(tool_name, tool_input)
+    explicit += [m.strip("\"'") for c in cmds if INLINE_SCRIPT_WRITE.search(c) for m in PATH_TOKEN.findall(c)]
     if touches_state(explicit):
         log(dict(cli=cli, session=session, decision="deny", key="state"))
         return forbid("write hook approvals",

@@ -81,7 +81,8 @@ Les renvois du dépôt sont versionnés. À refaire sur un nouveau poste :
 
 ## 7. Limites connues
 
-- Écriture faite par un script (Python, outil tiers) : invisible pour tout hook.
+- Script en ligne (`python -c`, `node -e`…) qui écrit dans une zone : détecté (test A/B du 2026-11-29).
+  Script lancé depuis un fichier (`python script.py`) ou outil tiers : son contenu est invisible pour le hook.
 - Chemins avec espaces entre guillemets dans le shell : analyse partielle.
 - `git --no-verify` tapé par un humain contourne les hooks git.
 - AGY : pas de contrôle de fin de lot (événement non confirmé).
