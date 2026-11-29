@@ -28,60 +28,20 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"$CLAUDE_PROJECT_DIR/TOOLS/AGENT_WORKFLOW/scripts/hook_session_brief.py\"",
-            "timeout": 10
+            "command": "python \"$CLAUDE_PROJECT_DIR/TOOLS/AGENT_WORKFLOW/scripts/hook_entry.py\" --cli claude prompt",
+            "timeout": 15
           }
         ]
       }
     ],
     "PreToolUse": [
       {
-        "matcher": "Edit|Write|MultiEdit",
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash|PowerShell|EnterWorktree|Agent|mcp__.*",
         "hooks": [
           {
             "type": "command",
-            "command": "python \"$CLAUDE_PROJECT_DIR/TOOLS/AGENT_WORKFLOW/scripts/hook_pre_edit.py\"",
-            "timeout": 30
-          },
-          {
-            "type": "command",
-            "command": "python \"$CLAUDE_PROJECT_DIR/TOOLS/AGENT_WORKFLOW/scripts/hook_scope_guard.py\"",
-            "timeout": 15,
-            "onFailure": "block"
-          }
-        ]
-      },
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python \"$CLAUDE_PROJECT_DIR/TOOLS/AGENT_WORKFLOW/scripts/hook_shell_scope_guard.py\"",
-            "timeout": 10,
-            "onFailure": "block"
-          }
-        ]
-      },
-      {
-        "matcher": "EnterWorktree|Agent",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python \"$CLAUDE_PROJECT_DIR/TOOLS/AGENT_WORKFLOW/scripts/hook_worktree_guard.py\"",
-            "timeout": 10,
-            "onFailure": "block"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write|MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python \"$CLAUDE_PROJECT_DIR/TOOLS/AGENT_WORKFLOW/scripts/hook_post_edit.py\"",
-            "timeout": 90
+            "command": "python \"$CLAUDE_PROJECT_DIR/TOOLS/AGENT_WORKFLOW/scripts/hook_entry.py\" --cli claude pre-tool",
+            "timeout": 15
           }
         ]
       }
@@ -91,13 +51,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"$CLAUDE_PROJECT_DIR/TOOLS/AGENT_WORKFLOW/scripts/hook_stop.py\"",
-            "timeout": 150
-          },
-          {
-            "type": "command",
-            "command": "python \"$CLAUDE_PROJECT_DIR/TOOLS/AGENT_WORKFLOW/scripts/hook_workflow_attest.py\"",
-            "timeout": 20
+            "command": "python \"$CLAUDE_PROJECT_DIR/TOOLS/AGENT_WORKFLOW/scripts/hook_entry.py\" --cli claude stop",
+            "timeout": 280
           }
         ]
       }

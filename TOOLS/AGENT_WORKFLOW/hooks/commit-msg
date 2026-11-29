@@ -1,0 +1,8 @@
+#!/bin/sh
+# commit-msg — checkpoint (wip( / checkpoint) : passe toujours.
+# Commit propre touchant CODE/ ou CODE_XML/ avec G200 ou bundle rouge : demande "VALIDE COMMIT".
+# Regles : TOOLS/AGENT_WORKFLOW/config/hooks_policy.json
+# Code 2 = blocage voulu ; toute autre erreur (python absent, script casse) = on laisse passer.
+python "TOOLS/AGENT_WORKFLOW/scripts/hook_entry.py" --cli git commit-msg "$1"
+[ $? -eq 2 ] && exit 1
+exit 0

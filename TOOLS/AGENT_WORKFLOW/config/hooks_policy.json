@@ -1,5 +1,5 @@
 {
-  "_doc": "SOURCE UNIQUE des regles de hooks (Claude, Codex, AGY, git). Lu par TOOLS/AGENT_WORKFLOW/scripts/hook_entry.py. Garde ANTI-ACCIDENT, pas barriere de securite : un agent tourne sous le compte de l'exploitant. DSH n'a pas de hooks (AGENTS.md 1ter). Valide par l'exploitant le 2026-11-28.",
+  "_doc": "SOURCE UNIQUE des regles de hooks (Claude, Codex, AGY, DSH, git). Lu par TOOLS/AGENT_WORKFLOW/scripts/hook_entry.py. DSH : plugin TOOLS/AGENT_WORKFLOW/dsh_hooks_plugin (teste en reel le 2026-11-29). Garde ANTI-ACCIDENT, pas barriere de securite : un agent tourne sous le compte de l'exploitant. Valide par l'exploitant le 2026-11-28.",
   "version": 2,
   "phrase_rule": "La phrase doit etre ecrite par l'exploitant, seule sur une ligne, exactement (majuscules), APRES le blocage. Une fois donnee, la zone reste autorisee pour la session.",
   "zones": [

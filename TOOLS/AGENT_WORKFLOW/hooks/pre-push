@@ -1,8 +1,9 @@
 #!/bin/sh
-# pre-push guard — INFORMATIF et NON BLOQUANT (versionné, partagé entre agents).
-# Affiche un résumé + avertissements (suppressions, fichiers protégés) et rappelle
-# que le premier réflexe d'un agent est de DEMANDER à l'humain, pas de supprimer.
-# Toujours exit 0 : ne bloque jamais le push.
-
-python "TOOLS/AGENT_WORKFLOW/scripts/pre_push_guard.py" "$1" "$2"
+# pre-push — 1) resume informatif (pre_push_guard.py, ne bloque jamais)
+#            2) push force : demande "VALIDE PUSH FORCE" (regles : TOOLS/AGENT_WORKFLOW/config/hooks_policy.json)
+# Code 2 = blocage voulu ; toute autre erreur = on laisse passer.
+REFS=$(cat)
+printf '%s\n' "$REFS" | python "TOOLS/AGENT_WORKFLOW/scripts/pre_push_guard.py" "$1" "$2"
+printf '%s\n' "$REFS" | python "TOOLS/AGENT_WORKFLOW/scripts/hook_entry.py" --cli git pre-push
+[ $? -eq 2 ] && exit 1
 exit 0

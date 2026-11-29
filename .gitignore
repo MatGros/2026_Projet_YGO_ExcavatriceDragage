@@ -72,7 +72,8 @@ launch_workspace.ps1
 !.agents/skills/workflow-project-coordinator/SKILL.md
 !.agents/skills/workflow-project-orchestrator/
 !.agents/skills/workflow-project-orchestrator/SKILL.md
-.codex/
+.codex/*
+!.codex/hooks.json
 .immorterm/
 .opencode/
 .pi/

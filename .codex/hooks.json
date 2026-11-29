@@ -1,0 +1,40 @@
+{
+  "description": "Renvoi vers la source unique des hooks : TOOLS/AGENT_WORKFLOW/config/hooks_policy.json + scripts/hook_entry.py. Aucune regle ici.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python TOOLS/AGENT_WORKFLOW/scripts/hook_entry.py --cli codex prompt",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|apply_patch|Edit|Write|Agent|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python TOOLS/AGENT_WORKFLOW/scripts/hook_entry.py --cli codex pre-tool",
+            "timeout": 15,
+            "statusMessage": "Controle des zones protegees"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python TOOLS/AGENT_WORKFLOW/scripts/hook_entry.py --cli codex stop",
+            "timeout": 280
+          }
+        ]
+      }
+    ]
+  }
+}
