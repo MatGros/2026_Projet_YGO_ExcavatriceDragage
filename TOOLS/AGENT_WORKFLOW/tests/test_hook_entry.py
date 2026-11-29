@@ -455,3 +455,20 @@ def test_revue_policy_avec_bom(tmp_path, monkeypatch):                     # [DS
     bom.write_text(src, encoding="utf-8-sig")
     monkeypatch.setattr(he, "POLICY_PATH", bom)
     assert he.load_policy()["zones"]
+
+
+
+def test_etat_lecture_du_journal_pas_bloquee(monkeypatch, capsys):
+    """Faux positif du 2026-11-29 : lire le journal dans une commande qui ecrit ailleurs via $VAR."""
+    state = str(he.STATE_DIR).replace("\\", "/")
+    cmd = f'cp a "$HOME/x/y.py" && tail -1 "{state}/decisions.jsonl"'
+    payload = {"session_id": "fp", "tool_name": "Bash", "tool_input": {"command": cmd}}
+    assert run("claude", "pre-tool", payload, monkeypatch, capsys)[0] == 0
+
+
+def test_etat_ecriture_par_redirection_refusee(monkeypatch, capsys):
+    state = str(he.STATE_DIR).replace("\\", "/")
+    payload = {"session_id": "fp", "tool_name": "Bash",
+               "tool_input": {"command": f'echo x > "{state}/global_approvals.json"'}}
+    code, out = run("claude", "pre-tool", payload, monkeypatch, capsys)
+    assert code == 2 and "REFUSE" in out

@@ -193,7 +193,7 @@ def _args(text: str) -> list[str]:
             if t and not t.startswith("-") and not re.fullmatch(r"/[A-Za-z]{1,3}", t)]
 
 
-def shell_written(command: str) -> list[str]:
+def shell_written(command: str, sweep: bool = True) -> list[str]:
     """Chemins ecrits par une commande shell (analyse lexicale, garde anti-accident)."""
     found: list[str] = []
     try:
@@ -209,7 +209,7 @@ def shell_written(command: str) -> list[str]:
             found.append(tokens[-1])
     for match in MOVE_VERB.finditer(command):
         found.extend(_args(match.group(1)))
-    if DYNAMIC_TARGET.search(command):
+    if sweep and DYNAMIC_TARGET.search(command):
         found.extend(m.strip("\"'") for m in PATH_TOKEN.findall(command))
     if found or DYNAMIC_TARGET.search(command):  # [DS3] ecriture apres cd/Set-Location/git -C
         for match in CD_DIR.finditer(command):
@@ -236,6 +236,15 @@ def tool_targets(tool_name: str, tool_input: dict) -> tuple[list[str], list[str]
     for command in cmds:
         paths.extend(shell_written(command))
     return paths, cmds
+
+
+def _tool_field_paths(tool_name: str, tool_input: dict) -> list[str]:
+    """Chemins ecrits par les champs de l'outil lui-meme (Write, edit, apply_patch...), hors shell."""
+    paths: list[str] = []
+    _walk(tool_input or {}, paths, [])
+    if tool_name == "apply_patch":
+        return [m.group(1) or m.group(2) for m in PATCH_FILE.finditer(str((tool_input or {}).get("command") or ""))]
+    return paths if WRITE_TOOL.search(tool_name) else []
 
 
 def relative(raw: str) -> str | None:
@@ -372,7 +381,10 @@ def on_pre_tool(cli: str, payload: dict, policy: dict) -> int:
         record_agy_input(cli, session, str(payload["lastUserInput"]), policy)
     paths, cmds = tool_targets(tool_name, tool_input)
 
-    if touches_state(paths):
+    # Etat des approbations : seules les cibles d'ecriture EXPLICITES comptent, pas le balayage des
+    # chemins mentionnes (faux positif du 2026-11-29 sur un simple tail du journal).
+    explicit = [p for c in cmds for p in shell_written(c, sweep=False)] + _tool_field_paths(tool_name, tool_input)
+    if touches_state(explicit):
         log(dict(cli=cli, session=session, decision="deny", key="state"))
         return block("REFUSE - rien n'a ete modifie.\nAction tentee : ecrire les approbations des hooks\n"
                      "Seul l'exploitant autorise, par sa phrase.")
