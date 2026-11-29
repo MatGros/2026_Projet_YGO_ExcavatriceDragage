@@ -1227,12 +1227,16 @@ def test_reading_dossier_honours_budget_and_marks_truncation(monkeypatch):
 
 def test_judge_declares_reading_dossier_and_finding_carries_it(tmp_path):
     """R13/R14 : la notice du juge porte le dossier (avec la distinction depot), le constat
-    porte la declaration exacte du verdict, et memory_state l'expose sans le contenu."""
+    porte la declaration exacte du verdict, et memory_state l'expose sans le contenu.
+    R29 (2026-11-29) : le chemin cite vient du TEXTE RENDU PAR LE JUGE (reason/evidence) —
+    une valeur ajoutee a la main sur un constat est ecrasee a la re-execution, le test ne
+    doit donc pas dependre de cette mutation."""
     observed = []
 
     def judge(model, messages):
         observed.append(json.loads(json.dumps(messages)))
-        return dict(alert=True, severity='warning', reason='Constat dossier.' + EVIDENCE,
+        return dict(alert=True, severity='warning',
+                    reason='Constat dossier.' + EVIDENCE + ' — chemin teste : DOC/README.md',
                     evidence=EVIDENCE, category='cadrage')
 
     svc, source, sid = service(tmp_path, judge)
@@ -1242,7 +1246,8 @@ def test_judge_declares_reading_dossier_and_finding_carries_it(tmp_path):
         session['task_id'] = 'T429'
         write(source, 'assistant', EVIDENCE)
         wait(lambda: bool(svc.sessions[sid]['alerts']))
-        svc.sessions[sid]['alerts'][-1]['reason'] += ' — chemin teste : DOC/README.md'
+        # La declaration d'un constat se calcule sur les chemins cites par les constats
+        # OUVERTS : le chemin de CE constat n'est donc visible qu'au verdict suivant.
         before = len(observed)
         write(source, 'assistant', EVIDENCE)
         wait(lambda: len(observed) > before)
@@ -1327,46 +1332,63 @@ def test_display_title_short_defaults_and_bounded():
 
 
 def test_memory_limit_is_configurable_not_hardcoded(tmp_path, monkeypatch):
-    """M23/R26 (demande exploitant 2026-11-15) : la borne 20 n est plus hardcoded —
-    memory_max_items configurable (3 -> 3 element(s) gardes) ; le défaut reste 20 ;
-    le texte de memoire est borne tete+queue (le debut du message n est plus jete)."""
+    """R29 (2026-11-29, decision exploitant) : la memoire longue est faite de RESUMES de
+    fenetres (les messages bruts vont dans l archive integrale, pas en memoire de session) ;
+    le reglage memory_max_items est HONORE (defaut 1000, plage 100..5000) — l ancien clamp
+    en dur a 500 renvoyait 500 pour tout reglage (preuve d execution de l incident)."""
     monkeypatch.setenv("WORKFLOW_TRACE_DIR", str(tmp_path / "trace"))
-    monitor_svc, source, sid = service(tmp_path)
-    try:
-        monitor_svc.judge_settings['memory_max_items'] = 500
-        monitor_svc.command({'action': 'start'})
-        for index in range(25):
-            write(source, 'user', f'Objet {index} - demande distincte numero {index}')
-        wait(lambda: len(monitor_svc.sessions[sid]['memory']) >= 25)
-        memory = monitor_svc.sessions[sid]['memory']
-        assert len(memory) == 25, f'la borne configurable ELARGIT au-dela de 20 (hardcode aboli) : {len(memory)}'
-        assert 'Objet 24' in memory[-1]['text'], 'les plus recents sont conserves'
-    finally:
-        monitor_svc.close()
-    assert supervisor_service.memory_limit(None) == 20, 'le defaut reste 20'
+    assert supervisor_service.memory_limit(None) == 1000, 'defaut = 1000'
+    assert supervisor_service.memory_limit({'memory_max_items': 100}) == 100, 'reglage honore (bas)'
+    assert supervisor_service.memory_limit({'memory_max_items': 5000}) == 5000, 'reglage honore (haut)'
+    assert supervisor_service.memory_limit({'memory_max_items': 9999}) == 5000, 'plafond de securite'
+    assert supervisor_service.memory_limit({'memory_max_items': 20}) == 100, 'plancher = 100'
+    # Le texte de memoire est borne tete+queue (le debut du message n est plus jete).
     text = supervisor_service.head_tail_text('DEBUT' + 'x' * 4000 + 'FIN')
     assert text.startswith('DEBUT') and text.endswith('FIN'), 'la tete ET la queue sont conservees'
     assert 'caracteres omis au centre' in text, 'le centre elide est marque explicitement'
     assert supervisor_service.head_tail_text('court') == 'court', 'inchange sous la limite'
 
 
-def test_restart_service_action_self_replaces_process(tmp_path, monkeypatch):
-    """R29 (demande exploitant : 1 clic IHM relance le serveur, alerte fixe au scroll) : l
-    action restart_service reposte OK AVANT que le thread remplace le processus par lui-meme
-    (os.execv avec le meme binaire et les memes arguments) ; jamais deux serveurs simultanes."""
+def _recycle_items(count):
+    return [dict(role='user', text=f'Objet {index} - demande distincte numero {index}',
+                 event_id=f'ev{index}', event_index=index) for index in range(count)]
+
+
+def test_memoire_longue_garde_les_resumes_au_dela_de_la_fenetre(tmp_path, monkeypatch):
+    """R29 : les messages bruts ne vont PLUS dans session['memory'] ; seuls les RESUMES de
+    fenetres recyclees s y accumulent (reglage 500 honoré)."""
     monkeypatch.setenv("WORKFLOW_TRACE_DIR", str(tmp_path / "trace"))
-    started = []
-    class FakeThread:
-        def __init__(self, target=None, daemon=None):
-            started.append(target)
-        def start(self):
-            pass   # le thread n'est PAS lance dans le test : os.execv remplacerait le processus de test
-    monkeypatch.setattr(supervisor_service.threading, 'Thread', FakeThread)
+    monitor_svc, source, sid = service(tmp_path)
+    try:
+        monitor_svc.judge_settings['memory_max_items'] = 500
+        monitor_svc.command({'action': 'start'})
+        session = monitor_svc.sessions[sid]
+        for index in range(25):
+            write(source, 'user', f'Objet {index} - demande distincte numero {index}')
+        wait(lambda: session.get('messages_observed', 0) >= 25, timeout=30)
+        assert not [m for m in session['memory'] if m.get('kind') == 'user_message'], \
+            'les messages bruts ne polluent plus la memoire longue'
+        wait(lambda: any(m.get('kind') == 'summary' for m in session['memory']), timeout=30)
+        summaries = [m for m in session['memory'] if m.get('kind') == 'summary']
+        assert summaries, 'le recyclage de fenetre produit des resumes en memoire longue'
+        assert len(session['memory']) <= 500, 'le reglage 500 est la borne appliquee'
+    finally:
+        monitor_svc.close()
+
+
+def test_restart_service_delegates_to_task_manager_relay(tmp_path, monkeypatch):
+    """R29 (incident 2026-11-16 : os.execv non fiable sous Windows + spawn fige dans un
+    process detache) : restart_service ne spawn plus ; il POSE le drapeau restart_requested,
+    le relais TM relance (mode=task_manager_relay), la reponse part avant toute bascule."""
+    monkeypatch.setenv("WORKFLOW_TRACE_DIR", str(tmp_path / "trace"))
     svc, _source, sid = service(tmp_path)
     try:
         result = svc.command({'action': 'restart_service'})
-        assert result.get('restarting') is True and result.get('delay_seconds') == 1.0
-        assert started and callable(started[0]), 'le thread de relance est prepare'
+        assert result.get('restarting') is True
+        assert result.get('mode') == 'task_manager_relay', 'le relais TM est le seul executant'
+        assert getattr(svc, '_restart_requested', False) is True, 'le drapeau est pose pour /health'
+        cleared = svc.command({'action': 'clear_restart_request'})
+        assert cleared.get('cleared') is True and svc._restart_requested is False
     finally:
         svc.close()
 
@@ -1382,7 +1404,8 @@ def test_persona_invocation_is_traced_and_readable(monkeypatch, tmp_path):
     from TOOLS.AGENT_SUPERVISOR.scripts import supervisor_service
     runner = Path(__file__).resolve().parents[2] / "AGENT_WORKFLOW" / "scripts" / "specialist_runner.py"
     proc = subprocess.run([_sys.executable, str(runner), "--show-prompt", "safety"],
-                          capture_output=True, text=True, timeout=60)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace",
+                          timeout=60)
     assert proc.returncode == 0, proc.stderr
     assert "journalisation persona echouee" not in proc.stderr, "la journalisation ne doit pas echouer"
     usage = supervisor_service.persona_usage("test-session-t429")
@@ -1406,12 +1429,12 @@ def test_coordination_session_judge_notice_only_for_t000(tmp_path, monkeypatch):
         session['task_id'] = 'T429'
         write(source, 'user', 'message normal T429')
         wait(lambda: len(observed) >= 1)
-        assert 'SESSION DE COORDINATION' not in json.dumps(observed[0], ensure_ascii=False)
+        assert "SESSION D'ORCHESTRATION" not in json.dumps(observed[0], ensure_ascii=False)
         session['task_id'] = 'TORC'
         write(source, 'user', 'message coordination T000')
         wait(lambda: len(observed) >= 2)
-        assert 'SESSION DE COORDINATION' in json.dumps(observed[-1], ensure_ascii=False)
-        assert 'SESSION DE COORDINATION' not in json.dumps(observed[0], ensure_ascii=False)
+        assert "SESSION D'ORCHESTRATION" in json.dumps(observed[-1], ensure_ascii=False)
+        assert "SESSION D'ORCHESTRATION" not in json.dumps(observed[0], ensure_ascii=False)
         assert not any(a.get('category') == 'coordination_conflict' for a in session['alerts'])
     finally:
         svc.close()
@@ -1430,13 +1453,13 @@ def test_two_active_coordination_sessions_raise_one_finding(tmp_path, monkeypatc
                     native_id='native2', alerts=[], events=[], version=0,
                     mission_structure=dict(primary_goal='c', criteria='c', scope_permissions='c'))
         svc.sessions['sid2'] = fake
-        svc._detect_coordination_conflicts()
+        svc._detect_orchestrator_conflicts()
         assert len(s1['alerts']) == 1 and s1['alerts'][0]['category'] == 'coordination_conflict'
         assert len(fake['alerts']) == 1
-        svc._detect_coordination_conflicts()
+        svc._detect_orchestrator_conflicts()
         assert len(s1['alerts']) == 1 and len(fake['alerts']) == 1, 'constat idempotent, pas de doublon'
         fake['enabled'] = False
-        svc._detect_coordination_conflicts()
+        svc._detect_orchestrator_conflicts()
         assert len(fake['alerts']) == 1, 'une session en pause ne declenche plus le conflit'
         assert supervisor_service.is_orchestrator_session(fake) is True
         assert supervisor_service.is_orchestrator_session(dict(alias='T429-CC01', task_id='T429')) is False

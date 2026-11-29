@@ -8,6 +8,35 @@ contract:
   task_id: T429
   criticality: C2
   strategy: patch
+  # R29 (2026-11-29, plan integre v3, E0.7) — RE-PIN JUSTIFIE :
+  # - perimetre elargi a TOOLS/AGENT_WORKFLOW/scripts/specialist_runner.py : l emission
+  #   kind=persona (M10/R15) vit dans ce fichier ; sans lui, l'Ihm ne peut pas attribuer
+  #   les invocations a une session (bug du filtre session) — E1.4 du plan.
+  # - AC-X.2 reecrit : la suite complete pytest est remplacee par les SUITES CIBLEES PAR
+  #   FICHIER avec etat isole (regle AGENTS "Garde-fous d'execution CLI"), l'ancienne
+  #   redaction contredisait la regle du projet et n'etait plus executable en conscience.
+  revision: "v1.1 (2026-11-29, re-pin E0.7 — perimetre + AC-X.2)"
+
+  # R29 (2026-11-29) : jalons testables du plan integre v3 (T9 du controle de contrat).
+  execution_plan:
+    - id: E0
+      title: "Verite & proprete : bug memoire 4 sites, tests M23/restart, baseline, docs, contrat"
+      done_when: "memory_limit honore le reglage ; tests perimes reecrits verts ; baseline loggee PREUVES ; plan/inventaire alignes ; contrat v1.1 epingle"
+    - id: E1
+      title: "Memoire reellement utile : resumes injectes au juge, restore en DONNEES, transparence"
+      done_when: "payload du juge contient la notice memoire + resumes ; restore summary sans role=user ; compteurs M9/M14 etendus"
+    - id: E2
+      title: "Objectifs : detection mecanique (diff date, supersession, instabilite)"
+      done_when: "3 scenarios produisent les constats attendus, idempotents, ecritures service exclues"
+    - id: E3
+      title: "Verification par execution : whitelist figee claim->commande"
+      done_when: "4 cas corrects ; appels = whitelist exacte ; refus hors whitelist trace"
+    - id: E4
+      title: "Orchestrateur TORC : activite sans production, TASKS.yaml lecture seule, reprise proposee"
+      done_when: "constats TORC prouves sur session fictive ; relance = proposition (flux existant)"
+    - id: E5
+      title: "Restes backlog (M12/M19/M22/M11/M17) + poses humaines"
+      done_when: "items traites selon dependances ; poses humaines consignees"
 
   objective: >
     Le Supervisor suit une session sans perte ni saut silencieux apres pause, redemarrage ou
@@ -169,8 +198,8 @@ contract:
       statement: "Aucune modification hors perimetre ; sessions T428 et CC-T217 inchangees (en pause, alertes et chat conserves)."
       verified_by: "git status --short avant/apres chaque lot ; comparaison de l'etat des deux affectations avant/apres"
     - id: AC-X.2
-      statement: "Toutes les suites passent en fin de lot : pytest, test_ui.mjs (normal + deep link), npm test du plugin, git diff --check."
-      verified_by: "py -3.13 -m pytest TOOLS/AGENT_SUPERVISOR/tests -q ; node TOOLS/AGENT_SUPERVISOR/tests/test_ui.mjs ; node TOOLS/AGENT_SUPERVISOR/tests/ui_layout_check.mjs ; (cd TOOLS/AGENT_SUPERVISOR/poc/vscode-notifier && npm test) — sorties des 4 commandes consignees"
+      statement: "Suites CIBLEES PAR FICHIER vertes en fin de lot (jamais pytest global, regle AGENTS) : chaque fichier de test touché ou couvrant les critères du lot, lancé sur état/port isolés (conftest interdit 8081/8082 et l'état réel, `-x --tb=short`), plus test_ui.mjs, ui_layout_check.mjs, npm test du plugin et git diff --check."
+      verified_by: "py -3.13 -m pytest <fichiers de test ciblés du lot> -q -x --tb=short ; node TOOLS/AGENT_SUPERVISOR/tests/test_ui.mjs ; node TOOLS/AGENT_SUPERVISOR/tests/ui_layout_check.mjs ; (cd TOOLS/AGENT_SUPERVISOR/poc/vscode-notifier && npm test) — sorties des commandes consignees dans PREUVES/"
 
   scope:
     allowed:
@@ -180,6 +209,9 @@ contract:
       - DOC/WFLOW/TASKS/T429_AGENT_SUPERVISOR/T429_AGENT_SUPERVISOR_CONTRAT_FIABILISATION_20261109_v1.0.yaml
       - "DOC/WFLOW/TASKS.yaml (fiche T429 uniquement, via API Task Manager)"
       - "%LOCALAPPDATA%/ExcavatriceDragage (etat du service, apres sauvegarde verifiee)"
+      # E0.7 (2026-11-29) : emission kind=persona (M10/R15) — l IHM ne peut attribuer
+      # les invocations a une session sans ce fichier (bug du filtre session, plan E1.4).
+      - "TOOLS/AGENT_WORKFLOW/scripts/specialist_runner.py (emission persona : session, role)"
     forbidden:
       - CODE/**
       - CODE_XML/**

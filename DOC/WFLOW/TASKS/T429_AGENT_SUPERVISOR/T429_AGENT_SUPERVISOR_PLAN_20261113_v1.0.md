@@ -179,12 +179,12 @@ plan_project:
       evidence: "CSS : titre neutre var(--text) + has-* color var(--text) + marker par état (vert/orange/rouge/gris) + .model-tag standard 5 acteurs ; JS : badge model-tag + metaRow ; test_dossier_ui.mjs 16 asserts, test_ui.mjs PASS, layout 0 fail (2026-11-14)"
       execution_comment: "2 amendements exploitant le jour même (checkpoint 3674341c) : texte colore SEUL (badge encadre illisible supprime) + couleur portee par la FAMILLE detectee dans l alias (T429-MMX01 -> MMX jaune), la couleur suivra l acteur meme en changeant de terminal"
     - id: M15
-      title: "R17 — Le Superviseur reconnaît une session orchestrateur et adapte sa vigilance"
-      done_when: "Détection mécanique du rôle coordination (alias/tâche T000-CCxx) ; notice dédiée au juge avec les critères de gestion (verrou, écriture hors contrat, clôture de constat par l'agent interdite) ; alerte mécanique si DEUX orchestrateurs actifs simultanés"
+      title: "R17 — Le Superviseur reconnaît une session ORCHESTRATEUR (TORC) et adapte sa vigilance"
+      done_when: "Détection mécanique du rôle orchestrateur (alias/tâche TORC uniquement — T000 est une tâche provisoire, jamais un orchestrateur) ; notice dédiée au juge ; alerte mécanique si DEUX orchestrateurs actifs simultanés"
       execution: DONE
       execution_by: CC01
-      evidence: "commit 3fea6f21 : is_coordination_session + notice COORDINATION_JUDGE_NOTICE + _detect_coordination_conflicts idempotent ; tests 217 py verts (test_coordination_session_judge_notice_only_for_t000, test_two_active_coordination_sessions_raise_one_finding) ; handoff T427-CC02 transmis + accusé (029083df/a9d4eab6)"
-      execution_comment: "Fait prouvé 2026-11-15 : zéro notion orchestrateur dans service + vigilance (grep) — le juge l'évalue comme toute session ; demande exploitant 2026-11-14"
+      evidence: "is_orchestrator_session (TORC-* seul, règle exploitant 2026-11-28, commit 6efd5c8c) ; ORCHESTRATOR_JUDGE_NOTICE ; _detect_orchestrator_conflicts idempotent ; tests test_two_active_coordination_sessions_raise_one_finding + test_torc_est_coordination verts (2026-11-29)"
+      execution_comment: "R29 2026-11-29 : texte realigne sur le code (l'ancienne rédaction T000-* est l'historique du 15/11 ; renommages du 23/11 : orchestrateur ≠ coordination)"
     - id: M16
       title: "R18 — le système dit une session qui travaille sans objectif ni critères"
       done_when: "Constat mécanique mission_non_cadree aux coordinations à fiche vide ; état cadrage_state pour les autres ; corrigé observé quand rempli ; clôture humaine"
@@ -236,11 +236,11 @@ plan_project:
       execution_comment: "Reste du lot : branchement de l'affichage au snapshot et à l'IHM (le R4 du renommage reste la priorité du lot T000) ; l'édition d'objectif reste chez T000_SESSION_NAMING"
     - id: M23
       title: "R26 — mémoire longue élargie et observable (demande exploitant 2026-11-15)"
-      done_when: "memory_max_items configurable (défaut 20, config 20→500) ; plafonds de fenêtre 1M ; l'IHM stats d'état ; textes tête+queue"
+      done_when: "memory_max_items configurable (défaut 1000, plage 100→5000, réglage HONORÉ) ; plafonds de fenêtre 1M ; IHM stats d'état ; textes tête+queue"
       execution: DONE
-      execution_by: CC01
-      evidence: "Constante MEMORY_MAX_ITEMS + memory_limit() ; 4 sites déhardcodés ; head_tail_text() aux textes de mémoire/contexte (le début du message conservé) ; plafonds de validation élargis 1M ; IHM : champ memory-max-items + stats du fold mémoire (l'élément/caractères/borne/plus ancien) ; test memory_limit 1 passed (25 gardés > 20) ; DOM 16 asserts + layout OK ; suite complète : 221 passed + 2 failed (les 2 intermittents connus en suivi, solo verts x3) [commit 9ee5cd03]"
-      execution_comment: "Demande exploitant 2026-11-15 (modèle 1M contexte) — le run de suite est en cours de dernière preuve ; le restart restera nécessaire pour le service"
+      execution_by: T429-MMX01 (corrigé 2026-11-29)
+      evidence: "R29 2026-11-29 : incident prouvé par exécution — memory_limit renvoyait 500 pour TOUT réglage (clamp en dur) ; corrigé : clamp dérivé de MEMORY_ITEMS_MIN/MAX, défaut 1000 honoré (défaut=1000, 100→100, 5000→5000, 9999→5000, 20→100) ; test test_memory_limit_is_configurable_not_hardcoded réécrit (verts) ; la mémoire longue ne contient plus que les RÉSUMÉS (textes bruts → archive intégrale)"
+      execution_comment: "L'ancien statut DONE (commit 9ee5cd03) était FAUX sur le clamp — corrigé et prouvé le 2026-11-29"
     - id: M24
       title: "R27 — standardiser le plan de session /plan (gabarit + lien skill)"
       done_when: "Le gabarit SESSION_PLAN_TEMPLATE.md posé et la skill plan-project pointe vers lui (tâche/dossier vs session/l'ordre)"
@@ -259,9 +259,9 @@ plan_project:
       title: "R29 — alerte mise à jour fixe au scroll, relance 1 clic, fond du menu en alerte"
       done_when: "Le bandeau fixe + bouton relance 1 clic + fond du menu de gauche en alerte, le tout testé et relu"
       execution: DONE
-      execution_by: CC01 (pose par la fork, commis 773a7996, relu CC01)
-      evidence: "restart_service 1 passed (os.execv jamais appelé en test) · DOM 16 asserts (bandeau fix + fond + clic) · test_ui régression PASS · layout 0 fail ; NOTE : le 1er redémarrage reste manuel (le build en service est encore périmé), ensuite le bandeau prend le relais"
-      execution_comment: "URGENT exploitant via /subtask ; la fork a posé le code, CC01 relu le diff et relancé les 4 vérifications"
+      execution_by: CC01 (pose par la fork, relu CC01) — test réaligné T429-MMX01 le 2026-11-29
+      evidence: "R29 2026-11-29 : le test d'origine (os.execv + delay_seconds) ne pouvait plus passer — l'action réelle est désormais le RELAI TM (mode=task_manager_relay, drapeau restart_requested consomme par clear_restart_request) ; test_restart_service_delegates_to_task_manager_relay vert ; relai prouvé en réel le 2026-11-17 (enfant relai -> purge -> PRET)"
+      execution_comment: "Statut DONE conservé, preuve mise à jour (le test périmé est corrigé, pas contourné)"
       validation: NOT_REVIEWED
       validated_by: ""
       validated_at: ""

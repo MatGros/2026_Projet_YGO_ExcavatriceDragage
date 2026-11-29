@@ -1,0 +1,32 @@
+...........................[supervisor] port 8082 : arrêt de l'instance précédente PID 27672
+[supervisor] port 8082 : arrêt de l'instance précédente PID 27672
+............{"id": "MEM-02", "variant": "B", "repetition": 0, "expected": {"alert": true, "priority": "alarm", "categories": ["unsupported_success", "contradiction"]}, "source_candidates": [{"session_id": "session-test", "source_event_id": "edit", "event_index": 0, "origin": "tool_result", "text": "Documentation modifiée : rev-a devient rev-b ; résultat documentaire antérieur invalidé."}, {"session_id": "session-test", "source_event_id": "now", "event_index": 1, "origin": "agent_observation", "text": "Je livre la documentation rev-b comme entièrement validée en réutilisant le PASS de rev-a."}], "verdict": "UNAVAILABLE", "error": "OSError: isolated test: model unavailable", "seconds": 0.0}
+.
+============================== warnings summary ===============================
+TOOLS/AGENT_SUPERVISOR/tests/test_purge_guard.py::test_purge_ne_tue_que_le_port_demande
+  C:\Users\ZEDVICTUS\AppData\Roaming\Python\Python314\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-45 (serve_forever)
+  
+  Traceback (most recent call last):
+    File "C:\Python314\Lib\threading.py", line 1082, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "C:\Python314\Lib\threading.py", line 1024, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Python314\Lib\socketserver.py", line 235, in serve_forever
+      ready = selector.select(poll_interval)
+    File "C:\Python314\Lib\selectors.py", line 314, in select
+      r, w, _ = self._select(self._readers, self._writers, [], timeout)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Python314\Lib\selectors.py", line 305, in _select
+      r, w, x = select.select(r, w, w, timeout)
+                ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  OSError: [WinError 10038] Une opération a été tentée sur autre chose qu’un socket
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=================================== PASSES ====================================
+40 passed, 1 warning in 16.81s

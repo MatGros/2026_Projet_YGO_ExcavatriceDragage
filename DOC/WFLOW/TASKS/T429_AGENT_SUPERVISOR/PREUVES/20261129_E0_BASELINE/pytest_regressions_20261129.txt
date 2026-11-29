@@ -1,0 +1,47 @@
+..LOT2 HTTP: pages=5, bytes=[26404, 26414, 26414, 26414, 26416], server_ms=[0.3839000128209591, 0.40049999370239675, 0.37779999547638, 0.36929998896084726, 0.3552999987732619], network_ms=[14.856499998131767, 1.7870999872684479, 1.4662999892607331, 1.4924999850336462, 1.25790000311099]
+..............................................................F......FFF..
+================================== FAILURES ===================================
+E   AssertionError: declaration exacte : {'fichiers': [], 'illisibles': []}
+    assert [] == ['DOC/README.md']
+      
+      Right contains one more item: 'DOC/README.md'
+      Use -v to get more diff
+C:\_MGS\DEV\2026_Projet_YGO_ExcavatriceDragage\TOOLS\AGENT_SUPERVISOR\tests\test_t429_regressions.py:1250: AssertionError: declaration exacte : {'fichiers': [], 'illisibles': []}
+E   AssertionError: usage reel expose : []
+    assert [] == [{'role': 'sa..., 'count': 1}]
+      
+      Right contains one more item: {'role': 'safety', 'count': 1}
+      Use -v to get more diff
+C:\_MGS\DEV\2026_Projet_YGO_ExcavatriceDragage\TOOLS\AGENT_SUPERVISOR\tests\test_t429_regressions.py:1406: AssertionError: usage reel expose : []
+E   assert 'SESSION DE COORDINATION' in '[{"role": "mission", "text": "## CAP INITIAL GELÉ :\\nMission\\nFiche manuelle datee 2026-11-29T05:35:37.634065+00:00... "event_id": "64af6e9ff3719b9043ca32fec56d3c17", "observed_at": "2026-11-29T05:35:37.692768+00:00", "event_index": 1}]'
+     +  where '[{"role": "mission", "text": "## CAP INITIAL GELÉ :\\nMission\\nFiche manuelle datee 2026-11-29T05:35:37.634065+00:00... "event_id": "64af6e9ff3719b9043ca32fec56d3c17", "observed_at": "2026-11-29T05:35:37.692768+00:00", "event_index": 1}]' = <function dumps at 0x000001AA72565380>([{'role': 'mission', 'text': '## CAP INITIAL GELÉ :\nMission\nFiche manuelle datee 2026-11-29T05:35:37.634065+00:00 : ...ecyclees ; un resume ne remplace pas la preuve : retrouvez le message d'origine par recherche quand vous citez."}, ...], ensure_ascii=False)
+     +    where <function dumps at 0x000001AA72565380> = json.dumps
+C:\_MGS\DEV\2026_Projet_YGO_ExcavatriceDragage\TOOLS\AGENT_SUPERVISOR\tests\test_t429_regressions.py:1430: assert 'SESSION DE COORDINATION' in '[{"role": "mission", "text": "## CAP INITIAL GELÉ :\\nMission\\nFiche manuelle datee 2026-11-29T05:35:37.634065+00:00... "event_id": "64af6e9ff3719b9043ca32fec56d3c17", "observed_at": "2026-11-29T05:35:37.692768+00:00", "event_index": 1}]'
+E   AttributeError: 'Supervisor' object has no attribute '_detect_coordination_conflicts'. Did you mean: '_detect_orchestrator_conflicts'?
+C:\_MGS\DEV\2026_Projet_YGO_ExcavatriceDragage\TOOLS\AGENT_SUPERVISOR\tests\test_t429_regressions.py:1450: AttributeError: 'Supervisor' object has no attribute '_detect_coordination_conflicts'. Did you mean: '_detect_orchestrator_conflicts'?
+============================== warnings summary ===============================
+TOOLS/AGENT_SUPERVISOR/tests/test_t429_regressions.py::test_persona_invocation_is_traced_and_readable
+  C:\Users\ZEDVICTUS\AppData\Roaming\Python\Python314\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-102 (_readerthread)
+  
+  Traceback (most recent call last):
+    File "C:\Python314\Lib\threading.py", line 1082, in _bootstrap_inner
+      self._context.run(self.run)
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "C:\Python314\Lib\threading.py", line 1024, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Python314\Lib\subprocess.py", line 1614, in _readerthread
+      buffer.append(fh.read())
+                    ~~~~~~~^^
+    File "C:\Python314\Lib\encodings\cp1252.py", line 23, in decode
+      return codecs.charmap_decode(input,self.errors,decoding_table)[0]
+             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  UnicodeDecodeError: 'charmap' codec can't decode byte 0x8f in position 129: character maps to <undefined>
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=================================== PASSES ====================================
+4 failed, 72 passed, 1 warning in 24.86s

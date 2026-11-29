@@ -1,0 +1,8 @@
+..LOT2 HTTP: pages=5, bytes=[26404, 26414, 26414, 26414, 26416], server_ms=[0.4028000112157315, 0.5660000024363399, 0.39720002678222954, 0.5593000096268952, 0.5405000119935721], network_ms=[16.408099996624514, 2.563200017903, 2.1607000089716166, 2.172200009226799, 1.749599992763251]
+..............................................................F...........
+================================== FAILURES ===================================
+E   assert False
+     +  where False = <function test_judge_declares_reading_dossier_and_finding_carries_it.<locals>.<lambda> at 0x0000019EC3EF3060>()
+C:\_MGS\DEV\2026_Projet_YGO_ExcavatriceDragage\TOOLS\AGENT_SUPERVISOR\tests\test_t429_regressions.py:133: assert False
+=================================== PASSES ====================================
+1 failed, 75 passed in 29.83s
