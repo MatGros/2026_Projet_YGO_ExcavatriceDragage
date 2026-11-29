@@ -52,9 +52,10 @@ DYNAMIC_TARGET = re.compile(
 PATH_TOKEN = re.compile(r"[\"']?[A-Za-z0-9_.:~$%{}\\/-]*[\\/][A-Za-z0-9_.\\/-]+[\"']?")
 REDIRECT = re.compile(r"(?:\d|&)?>{1,2}\|?\s*(\"[^\"]+\"|'[^']+'|[^\s;|&<>]+)")  # [DS5][DS28] y compris 2> &> >|
 CD_DIR = re.compile(r"(?:\bcd|\bpushd|\bSet-Location|\bsl)\s+[\"']?([^\s;&|\"']+)|\bgit\s+-C\s+[\"']?([^\s;&|\"']+)", re.I)  # [DS3]
-COPY_VERB = re.compile(r"\b(?:copy|xcopy|robocopy)\b([^;|&\n]*)", re.I)               # [DS14] destination
-MOVE_VERB = re.compile(r"\b(?:move|ren|rename|mv|Move-Item|Rename-Item|rd|rmdir|md|mkdir)\b([^;|&\n]*)", re.I)  # [DS14][DS15]
-ROOT_WIPE = re.compile(r"\b(?:rm|del|erase|rmdir|rd|Remove-Item)\b[^;|&\n]*\s(?:\.|\*|\./\*|\.\\\*|\./|\.\\)(?:\s|$)", re.I)  # [DS2]
+VERB_START = r"(?:^|(?<=[\s;&|(]))"  # un verbe commence une commande ou suit un espace/separateur
+COPY_VERB = re.compile(VERB_START + r"(?:copy|xcopy|robocopy)(?=\s)([^;|&\n]*)", re.I)               # [DS14] destination
+MOVE_VERB = re.compile(VERB_START + r"(?:move|ren|rename|mv|Move-Item|Rename-Item|rd|rmdir|md|mkdir)(?=\s)([^;|&\n]*)", re.I)  # [DS14][DS15]
+ROOT_WIPE = re.compile(VERB_START + r"(?:rm|del|erase|rmdir|rd|Remove-Item)(?=\s)[^;|&\n]*\s(?:\.|\*|\./\*|\.\\\*|\./|\.\\)(?:\s|$)", re.I)  # [DS2]
 COMMIT_NOVERIFY = re.compile(r"\bgit\b[^;|&\n]*\bcommit\b[^;|&\n]*\s-(?!-)[A-Za-z]*n[A-Za-z]*(?=\s|$)")  # [DS7][GLM5]
 GIT_DESTRUCTIVE = re.compile(r"\bgit\b[^;|&\n]*\b(?:clean\s+-[a-z]*f|reset\s+--hard|checkout\s+--\s+\.(?:\s|$)|"
                              r"restore\s+(?:--\S+\s+)*\.(?:\s|$)|stash\s+(?:drop|clear))", re.I)

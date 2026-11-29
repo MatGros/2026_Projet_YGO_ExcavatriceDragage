@@ -472,3 +472,21 @@ def test_etat_ecriture_par_redirection_refusee(monkeypatch, capsys):
                "tool_input": {"command": f'echo x > "{state}/global_approvals.json"'}}
     code, out = run("claude", "pre-tool", payload, monkeypatch, capsys)
     assert code == 2 and "REFUSE" in out
+
+
+
+@pytest.mark.parametrize("command", [
+    'grep -n hook "TOOLS/AGENT_WORKFLOW/skills/workflow-project/SKILL.md" README.md',
+    "cat DOC/README.md .claude/skills/x/SKILL.md",
+    'for f in a.md b.md; do grep -c x "$f"; done',
+])
+def test_verbe_dans_un_nom_de_fichier_ignore(command, monkeypatch, capsys):
+    """Faux positif du 2026-11-29 : 'md' de README.md pris pour la commande Windows md."""
+    payload = {"session_id": "vb", "tool_name": "Bash", "tool_input": {"command": command}}
+    assert run("claude", "pre-tool", payload, monkeypatch, capsys)[0] == 0
+
+
+@pytest.mark.parametrize("command", ["mkdir .claude/skills/nouveau", "md CODE\\nouveau", "x && move CODE\\a.st C:\\t"])
+def test_verbe_isole_toujours_detecte(command, monkeypatch, capsys):
+    payload = {"session_id": "vb", "tool_name": "Bash", "tool_input": {"command": command}}
+    assert run("claude", "pre-tool", payload, monkeypatch, capsys)[0] == 2
