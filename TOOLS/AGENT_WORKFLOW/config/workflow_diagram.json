@@ -57,7 +57,7 @@
     { "group": "WRITE",    "id": "W0", "label": "subagent_preamble + contrat\nen tete de toute tache deleguee" },
     { "group": "WRITE",    "id": "H1", "label": "hook PreToolUse -- BLOQUE\nspecs non lues = ecriture refusee\npreuve par TRANSCRIPT, pas declaration" },
     { "group": "WRITE",    "id": "W1", "label": "Ecriture CODE/*.st\nUn seul executant" },
-    { "group": "WRITE",    "id": "H2", "label": "hook PostToolUse\nliaison + liens doc a chaque edition" },
+    { "group": "WRITE",    "id": "H2", "label": "hooks communs\nzones protegees + fin de lot (docs/HOOKS.md)" },
 
     { "group": "GATES",    "id": "G1", "label": "1 Structure -- 2 Style\n2bis LIAISON -- 2ter ROUTAGE MODELE" },
     { "group": "GATES",    "id": "G2", "label": "3 Persistance -- 4 Bundle\n5 PyTest -- 6 Compilation" },

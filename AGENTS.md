@@ -287,7 +287,7 @@ Objets inclus (+ fermeture des dependances de type) :
 
 - Avant un outil : écriture dans une zone protégée (`CODE/`, skills, réglages/hooks) → phrase exacte ;
   `PRJ_CODESYS/` refusé ; contournement des hooks git, commande git destructive, worktree → phrase.
-- Fin de tour : lot déclaré terminé avec liaison G200 rouge ou bundle périmé → `VALIDE FIN LOT`.
+- Fin de tour : lot déclaré terminé avec liaison G200 rouge ou bundle périmé → `VALIDE FIN LOT` (pas sous AGY).
 - Commit propre touchant `CODE/` ou `CODE_XML/` avec contrôles rouges → `VALIDE COMMIT` ; push forcé → `VALIDE PUSH FORCE`.
 
 🚫 **`Device.export` n'est JAMAIS une référence de contrôle.** C'est un **export du logiciel
