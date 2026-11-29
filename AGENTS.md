@@ -31,7 +31,8 @@ Quel que soit l'agent (orchestrateur, coordinateur, autre), à l'ouverture d'une
 Il ne modifie rien, ne prend aucune tâche et ne lance aucun rattachement sans accord.
 
 ### 1ter. Hooks communs — tous les CLI (2026-11-29)
-Source unique : `TOOLS/AGENT_WORKFLOW/config/hooks_policy.json` (règles) +
+Référence complète (zones, phrases, diagnostic, réinstallation, limites) :
+[`TOOLS/AGENT_WORKFLOW/docs/HOOKS.md`](TOOLS/AGENT_WORKFLOW/docs/HOOKS.md). Source unique : `TOOLS/AGENT_WORKFLOW/config/hooks_policy.json` (règles) +
 `TOOLS/AGENT_WORKFLOW/scripts/hook_entry.py` (point d'entrée). Chaque CLI n'a qu'un renvoi :
 Claude `.claude/settings.json` · Codex `.codex/hooks.json` · AGY `.agents/plugins/excavatrice-hooks/` ·
 DSH plugin `TOOLS/AGENT_WORKFLOW/dsh_hooks_plugin/` (lié aux profils DSH) · git `TOOLS/AGENT_WORKFLOW/hooks/`.

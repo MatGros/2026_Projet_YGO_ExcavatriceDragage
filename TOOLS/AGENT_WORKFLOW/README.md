@@ -18,8 +18,9 @@ TOOLS/AGENT_WORKFLOW/
 ├── schemas/                     # JSON Schemas (requirement_intake)
 ├── docs/                        # Policies (SAFETY, WORKFLOW, TOKEN, DOC_WRITING, CODE_WRITING, ...)
 ├── templates/                   # Gabarits de projet (FB, PRG, GVL, spec, ...) — voir DOC/WFLOW/TEMPLATE
-├── config/                      # naming_baseline.json, workflow_diagram.json
-├── hooks/                       # Hooks Git partagés (pre-push)
+├── config/                      # naming_baseline.json, workflow_diagram.json, hooks_policy.json (regles des hooks)
+├── hooks/                       # Hooks git partages (commit-msg, pre-push) -> hook_entry.py
+├── dsh_hooks_plugin/            # Renvoi DSH vers les hooks communs (voir docs/HOOKS.md)
 └── tests/                       # Tests unitaires des gates (pytest)
 ```
 

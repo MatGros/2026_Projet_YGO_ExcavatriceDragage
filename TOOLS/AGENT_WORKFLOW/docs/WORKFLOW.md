@@ -119,14 +119,14 @@ Contrat ciblé → plan et autorisations → exécution → contrôles correspon
 > AU, PowerCutOff, SafeStop, frein, contacteur, redondance, homing safety, FAT/SAT.
 
 ```text
-hook PreToolUse (bloque si specs non lues)
+hook pre-tool (ecriture CODE/ -> VALIDE /CODE, voir docs/HOOKS.md)
 → CONTRAT DE TÂCHE unique (obligatoire ; inclut critères, risques et approche de test)
 → ⚠️ ALERTE RISQUES explicite
 → 🔴 DOUBLE AVIS AGENTS NATIFS PARALLÈLES A/B (ex. antigravity + Codex, read-only, même contexte, sans se voir)
 → synthèse : consensus ✅ / divergence 🚨
 → **validation humaine obligatoire : contrat, plan et décision safety**
 → Code ST (High Effort, un seul exécutant)
-→ Gates → hook Stop (bloque si liaison rouge) → CODESYS import → simulation CODESYS manuelle → Terrain
+→ Gates → hook fin de tour (lot termine + liaison rouge -> VALIDE FIN LOT) → CODESYS import → simulation CODESYS manuelle → Terrain
 ```
 
 ## 🔴 Règle Double Revue Parallèle (C4)
@@ -209,7 +209,7 @@ Toute erreur détectée — **à n'importe quelle étape** (édition, gate, comp
 
 | Origine erreur | Garde-fou ajouté |
 |---|---|
-| **Instance déclarée jamais appelée (`PRG_10_Outputs_LD`, 2026-07-29)** | **`G200_check_linkage.py` — gate 2bis + hook PostToolUse** |
+| **Instance déclarée jamais appelée (`PRG_10_Outputs_LD`, 2026-07-29)** | **`G200_check_linkage.py` — gate 2bis + hooks fin de lot / commit (docs/HOOKS.md)** |
 | **Nom de fichier/POU ou suffixe/langage incohérent (audit 2026-08)** | **`G310_check_code_structure.py` — gate 1bis + tests unitaires** |
 | **CFC natif aux fils invisibles (connecteurs empilés/à 0,0)** | **`G210_check_cfc_wiring.py` — gate 2bis-bis** |
 | **Consignes pointant des specs supprimées** | **`G340_check_doc_links.py` (+ `--fix` automatique)** |
