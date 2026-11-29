@@ -1,0 +1,114 @@
+{
+  "_doc": "SOURCE UNIQUE des regles de hooks (Claude, Codex, AGY, git). Lu par TOOLS/AGENT_WORKFLOW/scripts/hook_entry.py. Garde ANTI-ACCIDENT, pas barriere de securite : un agent tourne sous le compte de l'exploitant. DSH n'a pas de hooks (AGENTS.md 1ter). Valide par l'exploitant le 2026-11-28.",
+  "version": 2,
+  "phrase_rule": "La phrase doit etre ecrite par l'exploitant, seule sur une ligne, exactement (majuscules), APRES le blocage. Une fois donnee, la zone reste autorisee pour la session.",
+  "zones": [
+    {
+      "id": "prj_codesys",
+      "label": "Projet CODESYS (irreversible si corrompu)",
+      "globs": [
+        "PRJ_CODESYS/**"
+      ],
+      "mode": "deny",
+      "phrase": null
+    },
+    {
+      "id": "code",
+      "label": "Code automate",
+      "globs": [
+        "CODE/**",
+        "CODE_XML/**"
+      ],
+      "mode": "phrase",
+      "phrase": "VALIDE /CODE"
+    },
+    {
+      "id": "skills",
+      "label": "Skills des agents",
+      "globs": [
+        ".claude/skills/**",
+        ".dsh/skills/**",
+        ".agents/skills/**",
+        "TOOLS/AGENT_WORKFLOW/skills/**"
+      ],
+      "mode": "phrase",
+      "phrase": "VALIDE /SKILLS"
+    },
+    {
+      "id": "hooks",
+      "label": "Reglages, hooks et gardes",
+      "globs": [
+        ".claude/settings*.json",
+        ".claude/hooks/**",
+        ".codex/**",
+        ".gemini/**",
+        "TOOLS/AGENT_WORKFLOW/hooks/**",
+        "TOOLS/AGENT_WORKFLOW/config/hooks_policy.json",
+        "TOOLS/AGENT_WORKFLOW/scripts/hook_*.py",
+        "TOOLS/AGENT_WORKFLOW/scripts/task_scope.py",
+        ".agents/plugins/**",
+        ".git/hooks/**",
+        ".git/config",
+        ".mcp.json",
+        "TOOLS/AGENT_WORKFLOW/scripts/G200_check_linkage.py",
+        "TOOLS/AGENT_WORKFLOW/scripts/G390_check_bundle_freshness.py",
+        "TOOLS/AGENT_WORKFLOW/scripts/pre_push_guard.py",
+        "TOOLS/AGENT_WORKFLOW/scripts/pre_commit_scope.py"
+      ],
+      "mode": "phrase",
+      "phrase": "VALIDE /HOOKS"
+    }
+  ],
+  "shell_bypass": {
+    "_doc": "Commandes qui desactivent les hooks (git --no-verify / -n, core.hooksPath, variables HOOK_*) : traitees comme la zone hooks.",
+    "patterns": [
+      "--no-verify",
+      "core.hooksPath",
+      "GIT_CONFIG_",
+      "HOOK_VALIDE",
+      "HOOK_POLICY",
+      "HOOK_STATE_DIR",
+      "HOOK_ROOT"
+    ],
+    "zone": "hooks"
+  },
+  "events": {
+    "worktree": {
+      "label": "Creation de worktree",
+      "phrase": "VALIDE WORKTREE"
+    },
+    "fin_lot": {
+      "label": "Lot declare termine avec controles rouges",
+      "phrase": "VALIDE FIN LOT"
+    },
+    "commit": {
+      "label": "Commit propre avec controles rouges",
+      "phrase": "VALIDE COMMIT",
+      "ttl_minutes": 15,
+      "_doc": "Fenetre de 15 min apres la phrase (plusieurs commits du meme lot)."
+    },
+    "push_force": {
+      "label": "Push force (historique reecrit)",
+      "phrase": "VALIDE PUSH FORCE",
+      "ttl_minutes": 15,
+      "_doc": "Usage unique."
+    },
+    "git_destructif": {
+      "label": "Commande git qui efface du travail non commite (clean -f, reset --hard, checkout/restore ., stash drop/clear)",
+      "phrase": "VALIDE GIT DESTRUCTIF"
+    }
+  },
+  "checkpoint_commit": {
+    "_doc": "Un commit de sauvegarde passe toujours, sans controle.",
+    "prefixes": [
+      "wip("
+    ],
+    "contains": [
+      "checkpoint"
+    ]
+  },
+  "completion_markers": [
+    "bundle exporté",
+    "lot terminé"
+  ]
+}

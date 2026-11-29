@@ -1,0 +1,17 @@
+{
+  "excavatrice-hooks": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ../../../TOOLS/AGENT_WORKFLOW/scripts/hook_entry.py --cli agy pre-tool",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

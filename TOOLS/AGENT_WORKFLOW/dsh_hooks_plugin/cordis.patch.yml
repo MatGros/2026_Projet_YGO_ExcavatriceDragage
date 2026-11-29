@@ -1,0 +1,9 @@
+# Plugin DSH : renvoi vers les hooks communs du projet (source unique hooks_policy.json + hook_entry.py).
+- insert:
+    - id: dsh-excavatrice-hooks
+      name: 'dsh-excavatrice-hooks'
+      config:
+        # Chemin du point d'entree commun (vide = deduit de l'emplacement du plugin dans le depot).
+        hookEntry: ''
+        python: 'python'
+        timeoutMs: 15000

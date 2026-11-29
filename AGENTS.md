@@ -30,13 +30,16 @@ Quel que soit l'agent (orchestrateur, coordinateur, autre), à l'ouverture d'une
 5. Poser une question seulement si une décision est nécessaire ; sinon attendre une consigne.
 Il ne modifie rien, ne prend aucune tâche et ne lance aucun rattachement sans accord.
 
-### 1ter. DSH : hooks non gérés (constaté 2026-11-28)
-Si tu tournes sous **DSH** : dans ta **première réponse** de la session, affiche à l'utilisateur
-cette ligne, telle quelle :
-« DSH : les hooks du projet ne s'appliquent pas ici. Les écritures se contrôlent uniquement par
-les permissions DSH (lecture seule / écriture / demander), dans l'interface. »
-Ne compte sur aucun garde automatique : demande l'accord de l'exploitant avant toute écriture
-dans `CODE/` ou dans un fichier protégé.
+### 1ter. Hooks communs — tous les CLI (2026-11-29)
+Source unique : `TOOLS/AGENT_WORKFLOW/config/hooks_policy.json` (règles) +
+`TOOLS/AGENT_WORKFLOW/scripts/hook_entry.py` (point d'entrée). Chaque CLI n'a qu'un renvoi :
+Claude `.claude/settings.json` · Codex `.codex/hooks.json` · AGY `.agents/plugins/excavatrice-hooks/` ·
+DSH plugin `TOOLS/AGENT_WORKFLOW/dsh_hooks_plugin/` (lié aux profils DSH) · git `TOOLS/AGENT_WORKFLOW/hooks/`.
+- Un blocage affiche une phrase exacte (`VALIDE /CODE`, `VALIDE /SKILLS`, `VALIDE /HOOKS`, `VALIDE FIN LOT`,
+  `VALIDE WORKTREE`, `VALIDE GIT DESTRUCTIF`, `VALIDE COMMIT`, `VALIDE PUSH FORCE`) : l'agent la recopie à
+  l'exploitant et attend. Seule cette phrase, écrite par l'exploitant après le blocage, débloque.
+  **L'agent ne l'écrit jamais lui-même.** `PRJ_CODESYS/` : refus total.
+- Garde anti-accident, pas barrière de sécurité. Commit `wip(...)` ou `checkpoint` : passe toujours.
 
 ### 2. 📚 Socle minimal & restitution (≤ 10 lignes, zéro bannière épaisse)
 - **Lectures au démarrage :** `AGENTS.md` (via `@import` ou lecture directe) +
@@ -277,13 +280,12 @@ Objets inclus (+ fermeture des dependances de type) :
 - **Bandeau 2** : seulement si `run_all_gates.py` passe (bundle + gates verts).
 - Si un gate échoue → bandeau d'échec clair, **pas** de bandeau 2.
 
-🔒 **Ces contrôles ne dépendent plus du bon vouloir** (2026-07-29) :
+🔒 **Ces contrôles ne dépendent plus du bon vouloir** — hooks communs à tous les CLI (§ 1ter) :
 
-| Hook | Ce qu'il empêche |
-|---|---|
-| `PreToolUse` | Écrire dans `CODE/*.st` sans avoir **réellement lu** les règles — vérifié dans le transcript, pas déclaré |
-| `PostToolUse` | — signale liaison + liens doc à chaque édition |
-| `Stop` | **Conclure un tour** avec une liaison rouge ou un bundle périmé |
+- Avant un outil : écriture dans une zone protégée (`CODE/`, skills, réglages/hooks) → phrase exacte ;
+  `PRJ_CODESYS/` refusé ; contournement des hooks git, commande git destructive, worktree → phrase.
+- Fin de tour : lot déclaré terminé avec liaison G200 rouge ou bundle périmé → `VALIDE FIN LOT`.
+- Commit propre touchant `CODE/` ou `CODE_XML/` avec contrôles rouges → `VALIDE COMMIT` ; push forcé → `VALIDE PUSH FORCE`.
 
 🚫 **`Device.export` n'est JAMAIS une référence de contrôle.** C'est un **export du logiciel
 CODESYS**, produit **uniquement à des moments particuliers de diagnostic** — jamais un export

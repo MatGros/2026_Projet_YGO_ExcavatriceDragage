@@ -1,0 +1,27 @@
+{
+  "name": "dsh-excavatrice-hooks",
+  "version": "1.0.0",
+  "description": "Renvoi DSH vers la source unique des hooks du projet (TOOLS/AGENT_WORKFLOW/scripts/hook_entry.py). Aucune regle ici.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml"
+  ],
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "plugin"
+  ],
+  "license": "UNLICENSED",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
