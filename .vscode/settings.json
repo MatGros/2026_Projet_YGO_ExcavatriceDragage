@@ -4,7 +4,24 @@
     "python.testing.pytestArgs": [
         "TOOLS"
     ],
-    "python.testing.autoTestDiscoverOnSaveEnabled": true,
+    "python.testing.autoTestDiscoverOnSaveEnabled": false,
+    "files.watcherExclude": {
+        "**/TOOLS/TEST_AUTO_CI/**": true,
+        "**/PRJ_CODESYS/**": true,
+        "**/CODE_BACKUP/**": true,
+        "**/ARCHIVES/**": true,
+        "**/.git/objects/**": true,
+        "**/__pycache__/**": true,
+        "**/.pytest_cache/**": true
+    },
+    "search.exclude": {
+        "TOOLS/TEST_AUTO_CI/**": true,
+        "PRJ_CODESYS/**": true,
+        "CODE_BACKUP/**": true,
+        "ARCHIVES/**": true,
+        "**/__pycache__/**": true,
+        "**/.pytest_cache/**": true
+    },
     "folder-color.pathColors": [
         {
             "folderPath": "2026_Projet_YGO_ExcavatriceDragage\\DOC\\",
