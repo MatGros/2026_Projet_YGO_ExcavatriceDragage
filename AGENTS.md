@@ -333,6 +333,16 @@ Workflow multi-agents et criticité C0–C4 : `TOOLS/AGENT_WORKFLOW/docs/WORKFLO
 Référence commune de choix des agents/modèles et budget Ollama par session :
 [`TOOLS/AGENT_WORKFLOW/docs/MODEL_ROUTING.md`](TOOLS/AGENT_WORKFLOW/docs/MODEL_ROUTING.md).
 
+### 🏢 Paperclip — ORC porte le rôle technique « CEO » (2026-12-01)
+
+Paperclip impose que le premier agent d'une company ait le rôle technique `CEO`.
+Dans YGO, cet agent s'appelle **ORC**, titre **« Orchestrateur (TORC) »**.
+
+- Ne jamais renommer ni supprimer ORC, ni changer son rôle (page *Advanced*) : l'attribution
+  de tâches et certaines permissions Paperclip dépendent du rôle `CEO`.
+- Dans les documents, tâches et messages : toujours écrire **ORC / Orchestrateur**, jamais « CEO ».
+- Si Paperclip affiche « CEO », il s'agit d'ORC.
+
 ### 🧠 Modes de Délégation : Subagent Plateforme vs Multi-modèle vs Ollama Local
 - 🌐 **Subagent standard (`invoke_subagent` / `agent`)** : Utilise le modèle cloud de la plateforme (consomme le quota API).
 - 🔀 **Subagent multi-modèle (`workflow` + override `provider`/`model`)** : déléguer à un autre modèle si le besoin le justifie. Les routes et détails techniques sont dans `TOOLS/AGENT_WORKFLOW/docs/DSH_PROVIDERS.md` ; les règles communes de choix et de parallélisme sont dans `TOOLS/AGENT_WORKFLOW/docs/MODEL_ROUTING.md`.
