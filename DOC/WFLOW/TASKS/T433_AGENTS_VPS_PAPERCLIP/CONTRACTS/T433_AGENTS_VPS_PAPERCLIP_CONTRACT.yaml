@@ -1,0 +1,62 @@
+contract:
+  task_id: T433
+  revision: v1.0 (2026-12-05)
+  criticality: C2
+  strategy: patch
+  scope:
+    allowed:
+      - "DOC/WFLOW/TASKS/T433_AGENTS_VPS_PAPERCLIP/**"
+      - "DOC/WFLOW/**"
+      - "TOOLS/AGENT_WORKFLOW/docs/**"
+      - "TOOLS/TASK_MANAGER/**"
+  evidence_required:
+    - "Synthèse REX workflow/harness (Git + DOC/WFLOW/) et liste des contradictions levées"
+    - "Journal des 5 cycles concurrents Task Manager / TASKS.yaml sans conflit"
+    - "Sorties brutes des gates (G200, G340, run_all_gates) exécutés par les 5 agents"
+    - "Bilan chiffré du scénario pilote (réussite, reprises, coût tokens, latence) et Go/No-Go"
+  objective: >
+    Étudier, intégrer et valider une chaîne multi-agents externe (VPS Hostinger
+    + Paperclip : ORCH-01, COORD-01, WATCHDOG-AUDIT, WORK-CODER, WORK-TESTER)
+    simple, robuste et fiable sur un périmètre réduit, en capitalisant sur le
+    REX workflow/harness du projet (historique Git + DOC/WFLOW/) et avec des
+    tests en conditions réelles. Hors périmètre : re-développer un orchestrateur
+    complet ou autoriser l'écriture sur CODE/ sans validation humaine ni verrou
+    mécanique.
+
+  acceptance:
+    - id: AC1
+      statement: >
+        Le REX workflow/harness (historique Git + DOC/WFLOW/) est synthétisé :
+        liste claire de ce qui marche et de ce qu'il faut éviter.
+      verified_by: >
+        Synthèse datée dans DOC/WFLOW/TASKS/T433_AGENTS_VPS_PAPERCLIP/ avec
+        références commits et fiches REX.
+    - id: AC2
+      statement: >
+        L'accès dépôt Git (branche/worktree dédié) et les secrets VPS sont
+        opérationnels et révocables en < 2 min, avec 0 fuite de secret et 0
+        écriture non autorisée sur CODE/.
+      verified_by: >
+        Test de révocation chronométré et vérification du verrou mécanique sur
+        CODE/ (hook/protection de branche).
+    - id: AC3
+      statement: >
+        La synchronisation avec le Task Manager / TASKS.yaml fonctionne sans
+        conflit ni corruption sur 5 opérations concurrentes (main vs branche VPS).
+      verified_by: >
+        Journal des 5 cycles lecture/écriture concurrents sans perte ni conflit
+        non résolu.
+    - id: AC4
+      statement: >
+        Les 5 agents (ORCH-01 -> COORD-01 -> WORK-CODER -> WORK-TESTER ->
+        WATCHDOG-AUDIT) exécutent les gates projet réels (G200, G340,
+        run_all_gates) sans contournement.
+      verified_by: >
+        Sorties brutes des gates exécutés par les agents sur le worktree VPS.
+    - id: AC5
+      statement: >
+        1 scénario pilote réel (tâche complète de bout en bout) réussit du 1er
+        coup ou avec <= 1 reprise, coût tokens et latence mesurés, suivi d'un
+        Go/No-Go factuel.
+      verified_by: >
+        Bilan chiffré du pilote et décision Go/No-Go validée par l'exploitant.

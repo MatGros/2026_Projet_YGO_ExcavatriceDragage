@@ -1,4 +1,96 @@
 tasks:
+- id: T433-E
+  parent_id: T433
+  statut: ⬜
+  criticite: C2
+  domaine: WFLOW
+  agent: —
+  titre: 'AGENTS VPS PAPERCLIP : BILAN & GO/NO-GO'
+  contexte: Statuer sur l'adoption du système VPS + Paperclip par rapport au workflow actuel.
+  description: Dresser le bilan chiffré du pilote (fiabilité, coût, temps gagné/perdu vs local), documenter la procédure d'exploitation
+    minimale et statuer Go/No-Go.
+  date: '2026-12-05T10:01:32'
+  bloque_par:
+  - T433-D
+- id: T433-D
+  parent_id: T433
+  statut: ⬜
+  criticite: C2
+  domaine: WFLOW
+  agent: —
+  titre: 'AGENTS VPS PAPERCLIP : PILOTE REEL BOUT EN BOUT'
+  contexte: Valider le comportement réel de la chaîne multi-agents avant toute utilisation en production.
+  description: 'Exécuter 1 scénario pilote réel représentatif du terrain (de ORCH-01 jusqu''à WORK-TESTER et WATCHDOG-AUDIT)
+    : mesurer taux de réussite, nombre de reprises, coût tokens, latence et passage réel des gates.'
+  date: '2026-12-05T10:01:18'
+  bloque_par:
+  - T433-B
+  - T433-C
+- id: T433-C
+  parent_id: T433
+  statut: ⬜
+  criticite: C2
+  domaine: WFLOW
+  agent: —
+  titre: 'AGENTS VPS PAPERCLIP : PROMPTS & GARDE-FOUS'
+  contexte: Garantir que les 5 agents respectent les standards et la sécurité du projet.
+  description: Aligner les prompts des 5 agents sur AGENTS.md et les garde-fous essentiels (interdiction d'écriture CODE/
+    sans validation humaine, exécution réelle des gates, plafond de budget/timeout), en évitant les dérives identifiées dans
+    le REX.
+  date: '2026-12-05T10:01:18'
+  bloque_par:
+  - T433-A
+- id: T433-B
+  parent_id: T433
+  statut: ⬜
+  criticite: C2
+  domaine: WFLOW
+  agent: —
+  titre: 'AGENTS VPS PAPERCLIP : CONNEXION GIT & TASK MANAGER'
+  contexte: Relier le système hébergé sur VPS au dépôt du projet et au suivi des tâches.
+  description: Connecter le VPS au dépôt Git (worktree/branche dédiée) et au Task Manager (tunnel/API), avec gestion propre
+    des clés SSH/API et test de non-conflit sur 5 cycles lecture/écriture.
+  date: '2026-12-05T10:01:07'
+  bloque_par:
+  - T433-A
+- id: T433-A
+  parent_id: T433
+  statut: ⬜
+  criticite: C2
+  domaine: WFLOW
+  agent: —
+  titre: 'AGENTS VPS PAPERCLIP : AUDIT REX & CARTOGRAPHIE'
+  contexte: Architecture initiale posée sur VPS Hostinger avec Paperclip (ORCH-01, COORD-01, WATCHDOG-AUDIT, WORK-CODER, WORK-TESTER)
+    sans lien avec le projet.
+  description: Auditer le REX des workflows/harness agents dans l'historique Git et la doc projet (ce qui marche vs ce qui
+    a créé du désordre), cartographier le setup Paperclip/VPS existant (5 agents, modèles dont gpt-5.6-sol) et définir le
+    périmètre minimal viable + contrat C2.
+  date: '2026-12-05T10:01:07'
+  bloque_par: []
+- id: T433
+  parent_id: ''
+  statut: ⬜
+  criticite: C2
+  domaine: WFLOW
+  agent: —
+  titre: AGENTS VPS PAPERCLIP
+  contexte: Les dernières mises à jour orchestrator/coordinator/supervisor ont introduit du désordre dans le projet. Une architecture
+    initiale de 5 agents (ORCH-01, COORD-01, WATCHDOG-AUDIT, WORK-CODER, WORK-TESTER) est posée sur un VPS personnel Hostinger
+    avec Paperclip, sans lien avec le projet actuel.
+  description: Mettre en place et valider une chaîne multi-agents externe (VPS Hostinger + Paperclip) simple, robuste et fiable
+    sur un périmètre réduit, en capitalisant sur le REX workflow du projet et avec des tests en conditions réelles.
+  objectifs:
+  - 'AC1 : REX workflow/harness (git + doc projet) synthétisé : liste claire de ce qui marche et de ce qu''il faut éviter.'
+  - 'AC2 : Accès dépôt + secrets VPS opérationnels et révocables en < 2 min (0 fuite de secret, 0 écriture non autorisée sur
+    CODE/).'
+  - 'AC3 : Synchronisation fiable avec le Task Manager / TASKS.yaml sans conflit ni corruption sur 5 opérations consécutives.'
+  - 'AC4 : Les 5 agents (ORCH-01, COORD-01, WATCHDOG-AUDIT, WORK-CODER, WORK-TESTER) exécutent les gates projet réels (G200/G340/run_all_gates)
+    sans contournement.'
+  - 'AC5 : 1 scénario pilote réel (tâche complète de bout en bout) réussi du 1er coup ou avec <= 1 reprise, coût et latence
+    mesurés, suivi d''un Go/No-Go factuel.'
+  date: '2026-12-05T10:01:07'
+  bloque_par: []
+  contrat: DOC/WFLOW/TASKS/T433_AGENTS_VPS_PAPERCLIP/CONTRACTS/T433_AGENTS_VPS_PAPERCLIP_CONTRACT.yaml
 - id: T377-B
   parent_id: T377
   statut: ⬜
