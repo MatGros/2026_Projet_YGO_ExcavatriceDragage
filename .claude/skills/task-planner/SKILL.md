@@ -1,6 +1,7 @@
 ---
 name: task-planner
-description: Lecture et gestion du catalogue DOC/WFLOW/TASKS.yaml et des contrats. Déclencher quand l'utilisateur demande l'état des tâches ou qu'un coordinateur doit attribuer/verrouiller/mettre à jour une tâche. Seul le coordinateur désigné écrit dans le catalogue partagé.
+user-invocable: false
+description: Lecture et gestion du catalogue DOC/WFLOW/TASKS.yaml et des contrats. Déclencher quand l'utilisateur demande l'état des tâches ou qu'un coordinateur doit attribuer/verrouiller/mettre à jour une tâche. L'orchestrateur actif écrit dans le catalogue partagé ; les autres sur demande ou dérogation.
 ---
 
 # 🗂️ Skill Task-Planner (stub — déclencheur)

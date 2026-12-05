@@ -67,7 +67,7 @@ outils ni le workflow complet.
 ### Échange avec les autres sessions (procédure de secours)
 
 Source unique : `DOC/WFLOW/TASKS/T000_SESSION_NAMING/PROCEDURE_SESSIONS_SECOURS.md`
-(sections 1bis et 3 à appliquer ; intégrées sur GO de T000-CC10 le 2026-11-14).
+(sections 1bis et 3 à appliquer ; intégrées sur GO de l'orchestrateur le 2026-11-14, session alors nommée T000-CC10, aujourd'hui `TORC-CC10`).
 
 - **Premier message (1bis)** : se présenter (rôle, session, humain qui pilote) et expliquer la
   procédure d'échange en 5 lignes au maximum.
@@ -390,9 +390,9 @@ l'exploitant de relever une valeur que la **CI ou un snapshot** aurait pu fourni
 
 ## ✅ Checklist de restitution
 
-- [ ] Bannière 🎯 affichée immédiatement au déclenchement
+- [ ] Bannière affichée seulement si l'exploitant la demande ou pour distinguer un changement de mode (voir Démarrage)
 - [ ] Tâche + plan validés humainement **avant** l'implémentation (GO explicite) — ensuite le lot s'exécute sans arrêt au fil de l'eau
-- [ ] Tâche et verrou gérés par le coordinateur via le Task Manager existant, si la tâche est au catalogue
+- [ ] Tâche et verrou gérés par l'orchestrateur actif via le Task Manager existant (les coordinateurs lui transmettent l'état de leur tâche), si la tâche est au catalogue
 - [ ] Action de coordination enregistrée seulement si elle est indépendante ou assez longue pour justifier un suivi
 - [ ] Contrat de tâche rédigé (obligatoire dès C2, hors dispenses de `WORKFLOW.md`) avant délégation
 - [ ] Travail réparti sans conflit : un responsable principal, un seul écrivain par scope, reviewers read-only

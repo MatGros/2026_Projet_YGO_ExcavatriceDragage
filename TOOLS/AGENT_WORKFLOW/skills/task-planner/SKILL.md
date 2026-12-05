@@ -26,7 +26,7 @@ Au déclenchement, afficher :
 ## Protocole de responsabilité
 
 Le catalogue global n'est pas un fichier de travail partagé par tous les agents. Pour chaque
-mission, **un orchestrateur/coordinateur désigné** en est l'unique éditeur et pilote les verrous
+mission, **l'orchestrateur actif** (alias de session `TORC-<acteur><nn>`, ex. `TORC-CC10`, hors catalogue) en est l'unique éditeur et pilote les verrous
 globaux. Le registre d'orchestration est facultatif et réservé aux délégations longues ou suivis
 qui apportent une information absente du catalogue/contrat. Il édite par l'IHM Task Manager ou ses
 endpoints serveur existants, jamais par une modification directe du YAML.
@@ -34,8 +34,12 @@ endpoints serveur existants, jamais par une modification directe du YAML.
 - L'exécutant délégué ne s'attribue pas la tâche et ne modifie pas `TASKS.yaml`, `TASK_LOCKS.json`
   ni `TASKS_ORCHESTRATOR.yaml` par défaut. Il rend son état et ses preuves au coordinateur.
 - Le reviewer/challenger est en lecture seule.
-- Sans coordinateur désigné, ne pas modifier le suivi global : demander au responsable de nommer
-  un coordinateur. L'absence d'orchestrateur ne donne pas automatiquement le droit d'écriture.
+- Les autres acteurs (coordinateurs de tâche, exécutants) n'écrivent dans le catalogue que sur demande
+  à l'orchestrateur ou avec une dérogation de l'exploitant. Le rôle de l'orchestrateur : `skills/orchestrator/ROLE.md`.
+- `TORC` n'est pas une valeur du champ `agent` (regex ci-dessous) : c'est l'alias de session de
+  l'orchestrateur, sans tâche au catalogue.
+- Sans orchestrateur actif, ne pas modifier le suivi global : demander à l'exploitant de désigner
+  un orchestrateur ou un coordinateur. L'absence d'orchestrateur ne donne pas automatiquement le droit d'écriture.
 - Si le responsable de la tâche est lui-même l'unique agent actif, il peut tenir le rôle de
   coordinateur si ce rôle lui est explicitement attribué dans le brief.
 

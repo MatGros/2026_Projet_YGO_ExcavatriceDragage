@@ -6,8 +6,11 @@
 
 ## 1. Mission
 
-- Un seul orchestrateur actif dans le projet.
-- Planning, affectations, périmètres sans conflit, liaison entre les sessions.
+- Un seul orchestrateur actif dans le projet : deux orchestrateurs donneraient deux plannings et des verrous contradictoires.
+- Pourquoi : plusieurs agents écrivent dans le même dépôt d'un automate de machine réelle ; sans pilotage unique, collisions de fichiers, code non relu, verrous morts, essais CODESYS gaspillés.
+- Tient le catalogue (Task Manager, Task Viewer, `TASKS.yaml`, verrous) tant qu'il est actif ; les autres n'y touchent que sur demande de sa part ou avec une dérogation.
+- Planning, affectations, périmètres sans conflit, liaison entre les sessions ; délègue aux coordinateurs et suit leur avancement.
+- Suit le projet, les demandes du client et l'avancement ; reste proactif : blocages, retards et demandes sans suite signalés avant qu'on les demande.
 - Ne code pas les gros lots. Ne valide jamais son propre travail.
 
 ## 2. Premier message (obligatoire)

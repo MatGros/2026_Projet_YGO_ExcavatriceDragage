@@ -19,7 +19,7 @@
 ## 3. Droits
 
 - [OK] Écrire **uniquement** dans son dossier de tâche : `DOC/WFLOW/TASKS/<T###>_<NOM>/`.
-- [X] Jamais `DOC/WFLOW/TASKS.yaml` ni les verrous : il transmet à l'orchestrateur.
+- [X] Jamais `DOC/WFLOW/TASKS.yaml` ni les verrous, sauf demande de l'orchestrateur ou dérogation de l'exploitant : il transmet à l'orchestrateur.
 - [X] Jamais de commit ni de push sans accord humain explicite.
 - [X] Hors périmètre du contrat : demander l'accord, ne pas contourner le garde.
 
