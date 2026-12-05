@@ -3138,7 +3138,9 @@ class Supervisor:
                 import task_catalog
             except ImportError:  # pragma: no cover
                 from . import task_catalog
-            if task_catalog.status_of(task_ref) is None:
+            # TORC = orchestrateur hors catalogue (cf. connect_session.py, modele hors catalogue).
+            hors_catalogue = task_ref.upper() == "TORC" or task_ref.upper().startswith("TORC-")
+            if not hors_catalogue and task_catalog.status_of(task_ref) is None:
                 checks.append(("tache_inconnue_catalogue",
                                "Orchestrateur TORC rattache a %s, tache ABSENTE du catalogue TASKS.yaml "
                                "(lecture seule) : rattachement a verifier." % task_ref))
