@@ -21,6 +21,7 @@ import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
+import posixpath
 import re
 import subprocess
 import sys
@@ -94,11 +95,11 @@ def runner_references(tree):
         gate = ast.literal_eval(plan.elts[1])
         for arg in plan.elts[3].elts:
             path = static_argument(arg, prefix)
-            if path.startswith("TOOLS/"):
+            if path in {".", "CODE", "CODE_XML"} or path.startswith(("TOOLS/", "CODE/", "CODE_XML/")):
                 references.append(reference(f"{RUNNER}:{arg.lineno}", path, f"Commande G{gate}", required=True))
-    if not references:
+    plan_count = sum(ref["target"].startswith("TOOLS/") for ref in references)
+    if not plan_count:
         raise ValueError(f"{RUNNER} ne fournit plus de chemins statiques lisibles")
-    plan_count = len(references)
     plan_lines = range(plans[0].lineno, plans[-1].end_lineno + 1)
     for node in ast.walk(tree):
         if isinstance(node, ast.JoinedStr) and node.lineno not in plan_lines:
@@ -181,9 +182,7 @@ def local_readme_links(root, paths):
                     continue
                 target = re.sub(r"\\([()])", r"\1", target).replace("\\", "/")
                 base = "" if target.startswith("/") else str(PurePosixPath(path).parent)
-                normalized = str(PurePosixPath(os.path.normpath(f"{base}/{target.lstrip('/')}").replace("\\", "/")))
-                if normalized.startswith("/"):
-                    normalized = normalized.lstrip("/")
+                normalized = posixpath.normpath(posixpath.join(base, target.lstrip("/")))
                 if normalized == ".." or normalized.startswith("../"):
                     continue
                 yield reference(f"{path}:{line_number}", normalized, "Lien README", required=True) | {
@@ -397,7 +396,7 @@ def audit(root, verify_versions):
         if copy == (root / source_path).read_bytes():
             uses = known_uses(root, {
                 "TOOLS/TEST_AUTO_CI/scripts/config/registry.yaml": source_path,
-                "TOOLS/AGENT_WORKFLOW/scripts/G481_check_winch_integ.py": PurePosixPath(source_path).name,
+                "TOOLS/AGENT_WORKFLOW/scripts/G481_check_winch_integ.py": '/ "tests" / "test_winch_integ.st"',
             })
             report(
                 "Candidat au nettoyage", copy_path, "Copie exacte du test d'intégration treuil.",
@@ -521,7 +520,7 @@ def render(result, *, markdown=False, color=False):
         f'{result["untracked_files"]} fichiers locaux non ignorés · {result["size_bytes"]:,} octets présents.'
     )
     yield (
-        f'{result["static_runner_references"]} références dans PLANS · '
+        f'{result["static_runner_references"]} références TOOLS dans PLANS · '
         f'{len(result["references"])} références locales examinées au total.'
     )
     counts = Counter(finding["status"] for finding in result["findings"])
@@ -571,8 +570,9 @@ def render(result, *, markdown=False, color=False):
         )
         refs = tool["references"]
         if refs:
-            first = refs[0]
-            yield f'Références · {len(refs)}. Exemple · {first["caller"]} → {first["target"]}'
+            broken = sum(not ref["exists"] for ref in refs)
+            first = next((ref for ref in refs if ref["exists"]), refs[0])
+            yield f'Références · {len(refs)} ({broken} cassées). Exemple · {first["caller"]} → {first["target"]}'
         else:
             yield "Références · aucune détectée."
     checks = [finding for finding in result["findings"] if not finding["next_step"]]
