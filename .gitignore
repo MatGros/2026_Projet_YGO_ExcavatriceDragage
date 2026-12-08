@@ -59,9 +59,7 @@ PRJ_CODESYS/PROJ_Full_ImportExport/*
 .immorterm/
 .opencode/
 .pi/
-opencode.json
 .mcp.json
-package-lock.json
 
 # Configuration et caches IDE
 .cursor/
