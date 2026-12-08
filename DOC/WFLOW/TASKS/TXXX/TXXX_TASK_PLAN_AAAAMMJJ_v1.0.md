@@ -1,7 +1,8 @@
-# TXXX — <Titre court de la tâche>
+# TXXX (template) — <Titre court de la tâche>
 
 > **Base minimale** : copier le dossier `TXXX`, le renommer `T<ID>_<NOM>`, remplacer `TXXX` / `NOM` / `AAAAMMJJ`.
 > Ce fichier est le **seul document de travail** de la tâche. Le contrat (`…_CONTRAT_…yaml`) porte uniquement les critères vérifiables.
+> Dans la copie, retirer la mention « template » du titre. Utiliser des liens vers les registres et relevés terrain conservés dans leur dossier d'origine.
 
 | | |
 |---|---|
@@ -20,6 +21,10 @@
 
 ## 3. Critères
 Reprendre les `AC` du contrat, avec la commande ou l'observation qui les vérifie. Une ligne par critère.
+
+| Critère | Contrôle | Preuve |
+|---|---|---|
+| AC1 | <Commande ou observation> | <Lien vers le résultat, lorsqu'il existe> |
 
 ## 4. Étapes
 | # | Étape | Fait quand… | État |

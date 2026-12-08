@@ -17,11 +17,11 @@
 | Élément | Rôle |
 |---|---|
 | `TASKS.yaml`, `TASKS_ORCHESTRATOR.yaml`, `TASK_LOCKS.json` | **Données** du catalogue (tâches, registre d'orchestration, verrous), servies par le Task Manager (`http://127.0.0.1:8081`). Les pages web sont dans `TOOLS/TASK_MANAGER/ui/` |
-| [`TASKS/`](WFLOW/TASKS/) | **Un dossier par tâche** (voir plus bas). `T_TEMP (A TRIIER)` = vrac en cours de tri |
-| [`MISE_EN_SERVICE/`](WFLOW/MISE_EN_SERVICE/) | **Traçabilité sur site** : pendant qu'on est devant la machine, ce qu'on a fait, vu et décidé. Journaux de séance datés, témoignages, bilans, réintégration dans le code. Un journal ne se réécrit pas : correction = nouvelle entrée |
+| [`TASKS/`](WFLOW/TASKS/) | **Un dossier par tâche** (voir plus bas). `T_TEMP (A TRIER)` contient les documents à rattacher ou à retirer après revue de leur usage. |
+| [`MISE_EN_SERVICE/`](WFLOW/MISE_EN_SERVICE/) | Registres et notes prises sur site en racine. Relevés, persistantes et revues de séance dans les dossiers datés. Plans, contrats et briefs de tâche sous `TASKS/`, avec un lien vers la preuve terrain. Pour corriger un registre, ajouter une entrée. |
 | [`TROUBLESHOOTING/`](WFLOW/TROUBLESHOOTING/) | Fiches de diagnostic d'incidents |
-| [`REX/`](WFLOW/REX/) | Retours d'expérience transverses (leçons réutilisables) |
-| [`PROMPTS/`](WFLOW/PROMPTS/) | `PERSO/` : prompts personnels de l'exploitant (usage humain, les agents ne les modifient pas) · `AGENTS/` : briefs et passations pour agents · `SPECIALISTS/` : prompts système versionnés des 6 personas d'évaluation et challenge ([`INDEX_PROMPTS_SPECIALISTS.md`](WFLOW/PROMPTS/SPECIALISTS/INDEX_PROMPTS_SPECIALISTS.md)) |
+| [`REX/`](WFLOW/REX/README.md) | Retours d'expérience transverses, index et rythme de revue |
+| [`PROMPTS/`](WFLOW/PROMPTS/README.md) | Index des prompts personnels, des briefs agents et des prompts système des spécialistes |
 | [`TEMPLATE/`](WFLOW/TEMPLATE/) | Gabarits du projet (les gabarits d'outillage sont dans `TOOLS/AGENT_WORKFLOW/templates/`) |
 | [`DIAGRAMS/`](WFLOW/DIAGRAMS/) | GRAFCET métier |
 | [`ELEC/`](WFLOW/ELEC/) | Électricité : matrice de câblage E/S, plans. **Hors tâche**, par nature |
@@ -29,7 +29,7 @@
 
 ## 📦 Une tâche = un dossier
 
-`WFLOW/TASKS/T<ID>_<NOM>/` contient **tout** ce qui concerne la tâche. Base minimale, copiée depuis [`TASKS/TXXX/`](WFLOW/TASKS/TXXX/) :
+`WFLOW/TASKS/T<ID>_<NOM>/` rassemble les documents de travail de la tâche. Les preuves terrain restent dans le dossier de mise en service et le plan contient les liens utiles. Copier la base minimale depuis [`TASKS/TXXX/` (template)](WFLOW/TASKS/TXXX/).
 
 | Fichier | Rôle |
 |---|---|
