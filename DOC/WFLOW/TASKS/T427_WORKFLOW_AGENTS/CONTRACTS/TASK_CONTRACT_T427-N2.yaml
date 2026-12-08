@@ -1,0 +1,111 @@
+# Contrat court — nettoyage et revue TOOLS, DOC (hors WFLOW), ARCHIVES, sauvegardes, racine
+# (lot L1bis du plan T427 v2.0, suite de T427-N1 qui couvre DOC/WFLOW/)
+# Destinataire : agent Codex ou Antigravity. Lire ce fichier en entier avant d'agir.
+# Contrôle : python TOOLS/AGENT_WORKFLOW/scripts/check_task_contract.py <ce fichier>
+
+contract:
+  task_id: T427-N2
+  criticality: C2
+  strategy: patch
+
+  objective: >
+    Supprimer les fichiers suivis par git qui ne servent plus dans TOOLS/, DOC/ (hors DOC/WFLOW/),
+    ARCHIVES/, CODE_BACKUP/, CODE_XML/ et à la racine (récupérables dans l'historique git), et livrer
+    une revue de cohérence des specs DOC/AF et DOC/STDS (versions, liens, contradictions), pour ne
+    garder que l'utile avant la refonte du workflow. Aucun changement machine, aucune réécriture de spec.
+
+  inputs:
+    - "Plan : DOC/WFLOW/TASKS/T427_WORKFLOW_AGENTS/T427_WORKFLOW_AGENTS_PLAN_20261205_v2.0.md (§ L1bis)"
+    - "Statut des tâches : DOC/WFLOW/TASKS.yaml (lecture seule)"
+    - "Outils réellement utilisés : TOOLS/AGENT_WORKFLOW/scripts/run_all_gates.py, generate_codesys_bundle.py, G200_check_linkage.py, TOOLS/TASK_MANAGER/, TOOLS/TEST_AUTO_CI/run_all_tests.bat, TOOLS/AGENT_WORKFLOW/scripts/hook_entry.py et config/hooks_policy.json"
+    - "Volumes au 2026-12-05 (fichiers suivis) : CODE_BACKUP 1331, CODE_XML 268, TOOLS ~1500, ARCHIVES 89, DOC/AF 61, DOC/STDS 15"
+
+  rules:
+    - "R1 TOOLS : un outil appelé par les gates, le bundle, la CI, les hooks ou le Task Manager -> GARDER. Sorties d'exécution (runs/, RESULTS/, traces, caches, snapshots), POC, essais -> SUPPRIMER. Outils gelés (TOOLS/AGENT_SUPERVISOR, TOOLS/TWINBENCH) -> SUPPRIMER sauf ce qu'un outil GARDER importe (vérifier les imports)."
+    - "R2 DOC/AF et DOC/STDS : ne jamais supprimer de contenu de spec. Seules les versions périmées d'un même document (garder la plus haute _vX.Y) -> SUPPRIMER. Le reste -> GARDER, et chaque incohérence va dans le rapport de revue."
+    - "R3 ARCHIVES/ : tout ce qui est suivi par git -> SUPPRIMER (l'historique git suffit), sauf document cité comme source active par AGENTS.md ou DOC/README.md -> A_VERIFIER."
+    - "R4 CODE_BACKUP/ : sauvegardes de projets ou d'exports CODESYS -> A_VERIFIER (preuves machine possibles) ; doublons évidents d'un fichier présent dans CODE/ ou dans git -> SUPPRIMER."
+    - "R5 CODE_XML/ : garder CODE_Bundle.xml et CODE_DiffBundle.xml ; anciens bundles et sorties générées -> SUPPRIMER."
+    - "R6 Racine : fichiers de passage (reponse.md, SUPERVISOR_UI_SNAPSHOT.txt, etc.) -> SUPPRIMER ; configuration utile (package.json, pytest.ini, .gitignore…) -> GARDER ; inconnu -> A_VERIFIER."
+    - "R7 Fichier non suivi par git -> jamais supprimé, seulement listé. Doute -> A_VERIFIER avec la raison."
+
+  acceptance:
+    - id: AC1
+      statement: "L'inventaire couvre 100 % des fichiers suivis des zones du périmètre, avec décision et raison par fichier."
+      verified_by: "nombre de lignes de l'inventaire == git ls-files TOOLS DOC/AF DOC/STDS DOC/DIA DOC/README.md DOC/VERSION_HISTORY.md ARCHIVES CODE_BACKUP CODE_XML + fichiers racine ; 0 ligne sans décision"
+    - id: AC2
+      statement: "Le rapport de revue DOC/AF + DOC/STDS liste, avec fichier:ligne, les versions multiples, les liens morts, les renvois vers des documents supprimés et les contradictions entre documents."
+      verified_by: "fichier DOC/WFLOW/TASKS/T427_WORKFLOW_AGENTS/T427-N2_REVUE_AF_STDS_20261205_v0.1.md présent ; chaque constat cite fichier:ligne"
+    - id: AC3
+      statement: "Aucune modification avant le visa écrit de l'exploitant (phase 1 = inventaire + rapport seulement)."
+      verified_by: "git status --short : seuls l'inventaire et le rapport de revue apparaissent comme nouveaux"
+    - id: AC4
+      statement: "Après visa, seuls les fichiers SUPPRIMER validés sont supprimés (git rm) ; aucun A_VERIFIER ni GARDER n'est touché."
+      verified_by: "git diff --cached --name-status : uniquement des D, chaque chemin marqué SUPPRIMER dans l'inventaire visé"
+    - id: AC5
+      statement: "Les outils gardés fonctionnent toujours après suppression."
+      verified_by: "python TOOLS/AGENT_WORKFLOW/scripts/run_all_gates.py --palier C : résultat identique avant/après (sorties brutes jointes)"
+    - id: AC6
+      statement: "Aucun nouveau lien cassé dans la doc."
+      verified_by: "python TOOLS/AGENT_WORKFLOW/scripts/G340_check_doc_links.py : nombre d'erreurs après <= avant (sorties brutes jointes)"
+    - id: AC7
+      statement: "Rien n'est modifié hors périmètre et aucun fichier non suivi n'est supprimé."
+      verified_by: "git diff --name-only HEAD limité aux zones du périmètre ; git ls-files --others identique avant/après"
+
+  scope:
+    allowed:
+      - "TOOLS/**"
+      - "DOC/AF/**, DOC/STDS/**, DOC/DIA/**, DOC/README.md, DOC/VERSION_HISTORY.md (suppression de versions périmées et mise à jour de liens uniquement)"
+      - "ARCHIVES/**, CODE_BACKUP/**, CODE_XML/**"
+      - "Fichiers à la racine du dépôt (sauf AGENTS.md, CLAUDE.md, README.md)"
+      - "DOC/WFLOW/TASKS/T427_WORKFLOW_AGENTS/ (inventaire et rapport uniquement)"
+    forbidden:
+      - "CODE/**"
+      - "PRJ_CODESYS/**"
+      - "DOC/WFLOW/** hors dossier T427 (couvert par T427-N1)"
+      - "DOC/WFLOW/TASKS.yaml"
+      - ".claude/**, .codex/**, .agents/**, .dsh/** (lot L2/L3)"
+      - "AGENTS.md, CLAUDE.md, README.md (lot L2)"
+      - "Réécriture du contenu des specs AF/STDS"
+
+  evidence_required:
+    - "Inventaire DOC/WFLOW/TASKS/T427_WORKFLOW_AGENTS/T427-N2_INVENTAIRE_20261205_v0.1.md et visa exploitant"
+    - "Rapport de revue AF/STDS (AC2)"
+    - "Sortie brute git diff --cached --name-status (phase 2)"
+    - "Sorties brutes run_all_gates --palier C et G340, avant et après"
+
+  alert_duty: >
+    Tout fichier suspect (secret, preuve machine ou de sécurité, export CODESYS unique), tout outil
+    GARDER qui dépend d'un fichier marqué SUPPRIMER, ou tout conflit avec un autre agent est signalé
+    immédiatement à l'exploitant, sans élargir le périmètre.
+  commit_policy: >
+    Aucun commit sans accord explicite de l'exploitant. Après accord : un commit
+    "chore(clean): nettoyage TOOLS/DOC/ARCHIVES T427-N2" ; jamais de push.
+
+execution_plan:
+  milestones:
+  - id: M1
+    title: 'Phase 1 — inventaire + revue AF/STDS, aucune modification'
+    done_when: 'AC1, AC2 et AC3 vérifiés, livrables remis à l exploitant'
+  - id: M2
+    title: 'Phase 2 — suppressions après visa'
+    done_when: 'AC4 à AC7 vérifiés, preuves jointes, en attente de validation exploitant'
+
+test_feedback: []
+
+status: PENDING
+
+execution:
+  executed_by: "..."
+  completed_at: "..."
+  status: PENDING
+  summary: >
+    À remplir par l'agent exécutant.
+  evidence_submitted: []
+
+validation:
+  status: PENDING
+  validated_by: "..."
+  validated_at: "..."
+  notes: >
+    Visa exploitant.

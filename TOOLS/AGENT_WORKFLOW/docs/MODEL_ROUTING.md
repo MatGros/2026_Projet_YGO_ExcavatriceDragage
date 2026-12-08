@@ -35,6 +35,29 @@ les règles de chaque workflow continuent de définir ses responsabilités et dr
 - Ce budget concerne les appels aux runners Ollama du projet ; il ne constitue pas un objectif
   à atteindre ni une autorisation de multiplier les tâches sans utilité.
 
+## Procédure de lancement Ollama (validée en réel le 2026-12-05)
+
+1. **Le modèle n'a pas d'outils** : il ne lit aucun fichier. Mettre tout le contenu utile dans le
+   prompt (consigne + données), un fichier prompt par lot.
+2. **Découper en lots** de taille raisonnable (ex. 40 lignes d'inventaire ≈ 15 000 caractères) et
+   régler `--num-ctx` (32768 pour ces lots ; le défaut d'Ollama tronque sans prévenir).
+3. **Toujours en arrière-plan** (jamais au premier plan : la session reste disponible), 4 appels en
+   parallèle au plus :
+   ```bash
+   ls lots/p_*.md | xargs -P4 -I{} python TOOLS/AGENT_WORKFLOW/scripts/ollama_subagent.py \
+     --file {} --model deepseek-v4.1-flash:cloud --num-ctx 32768 --output {}.out.md
+   ```
+   (sous Claude Code : `run_in_background`).
+4. **Contrôler chaque sortie avant usage** : une sortie vide est un échec, pas un résultat.
+   Vérifier le format attendu et la couverture (nombre de lignes rendues = nombre de lignes envoyées).
+5. **Vérifier un échantillon à la source** avant de restituer ; l'agent qui lance reste responsable
+   de la synthèse.
+
+⚠️ **Défaut connu (2026-12-05)** : `ollama_subagent.py` ne lit que le champ `response`. Avec
+`deepseek-v4.1-flash:cloud` en mode réflexion, 10 réponses sur 14 sont revenues **vides sans erreur**.
+En attendant la correction (plan T427 v2.0, lot L3) : appeler l'API Ollama avec `"think": false`
+(24 appels sur 24 réussis, 5 à 11 s chacun), ou appliquer strictement le contrôle du point 4.
+
 ## Spécialistes du projet et modèles
 
 Les personas `safety`, `plc`, `hmi`, `testing`, `standards` et `challenger` sont des assistants

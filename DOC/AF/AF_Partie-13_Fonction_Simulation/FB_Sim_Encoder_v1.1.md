@@ -193,4 +193,4 @@ coupure.
 | Code | `CODE/L_SIMULATION/FB_Sim_Encoder.st`, `CODE/GVL_PERSISTENT.st` |
 | Test CI | `TOOLS/TEST_AUTO_CI/RESULTS/L_SIMULATION/tests/test_fb_sim_encoder.st` |
 | Garde-fou | `TOOLS/AGENT_WORKFLOW/scripts/G510_check_sim_silent_floor.py` |
-| Diagnostic | `DOC/WFLOW/TROUBLESHOOTING/TROUBLESHOOTING_T338_PositionM2_Figee_2026-09-20.md` |
+| Diagnostic | `DOC/WFLOW/TASKS/T338_SIM_ENCODER_FLOOR/TROUBLESHOOTING_T338_PositionM2_Figee_2026-09-20.md` |

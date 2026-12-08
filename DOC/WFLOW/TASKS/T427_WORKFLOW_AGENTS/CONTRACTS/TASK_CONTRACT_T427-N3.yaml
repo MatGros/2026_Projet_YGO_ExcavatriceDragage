@@ -1,0 +1,87 @@
+# Contrat court — étude de consolidation du workflow agents (lot L2 du plan T427 v2.0)
+# Destinataire : Antigravity (AGY). ÉTUDE EN LECTURE SEULE : un seul fichier écrit.
+# Contrôle : python TOOLS/AGENT_WORKFLOW/scripts/check_task_contract.py <ce fichier>
+
+contract:
+  task_id: T427-N3
+  criticality: C2
+  strategy: patch
+
+  objective: >
+    Proposer, fichier par fichier, la consolidation des consignes agents (AGENTS.md, skills,
+    commandes, docs TOOLS/AGENT_WORKFLOW/docs) vers une cible simple : 6 skills, 0 commande,
+    AGENTS.md sous 12 Ko, un seul WORKFLOW.md, zéro contradiction. Étude seulement : rien n'est
+    modifié, l'exploitant valide la proposition avant toute application.
+
+  inputs:
+    - "Plan : DOC/WFLOW/TASKS/T427_WORKFLOW_AGENTS/T427_WORKFLOW_AGENTS_PLAN_20261205_v2.0.md (§ 2 décisions, § L2 cible)"
+    - "AGENTS.md (36 132 octets) et CLAUDE.md"
+    - "Skills source : TOOLS/AGENT_WORKFLOW/skills/ (18 dossiers) ; stubs .claude/skills, .agents/skills, .dsh/skills"
+    - "Commandes : .claude/commands/ (5 fichiers + immorterm)"
+    - "Docs : TOOLS/AGENT_WORKFLOW/docs/ (16 fichiers) et TOOLS/AGENT_WORKFLOW/prompts/"
+
+  rules:
+    - "R1 Cible des 6 skills : briefing (démarrage + aiguillage selon le niveau), orchestrateur (Task Manager, demandes client, attribution), coordinateur (une tâche, sous-agents, dossier de tâche, compte rendu), codesys-change (modif CODE/ + gates), auditeur (revue lecture seule), troubleshooting."
+    - "R2 Rôles peu détaillés : l'orchestrateur fait vivre le Task Manager et confie les tâches ; le coordinateur mène sa tâche avec ses agents, la met à jour, crée son dossier et rend compte."
+    - "R3 Paperclip est arrêté, le Superviseur (T429) est gelé : leurs skills et renvois sont à retirer ou à isoler."
+    - "R4 Hooks fail-open voulus : ne rien proposer qui les rende bloquants."
+    - "R5 Une règle à un seul endroit : toute règle présente à plusieurs endroits est signalée, avec l'endroit unique proposé."
+    - "R6 Configuration commune Claude Code, Codex, AGY ; Ollama = modèles lancés via Claude Code ; DSH optionnel."
+
+  acceptance:
+    - id: AC1
+      statement: "Chaque fichier des entrées (AGENTS.md, 18 skills, commandes, 16 docs, prompts) a une décision GARDER / FUSIONNER→<cible> / SUPPRIMER et une raison."
+      verified_by: "comptage des lignes du tableau == nombre de fichiers listés par ls des dossiers d'entrée"
+    - id: AC2
+      statement: "Les contradictions et doublons entre ces fichiers sont listés avec fichier:ligne des deux côtés et l'endroit unique proposé."
+      verified_by: "section Contradictions présente ; chaque entrée cite deux fichier:ligne"
+    - id: AC3
+      statement: "Un squelette d'AGENTS.md cible (titres + 1 ligne par section) estimé sous 12 Ko et le plan de chacune des 6 skills (rôle, déclencheur, étapes, 10 lignes max) sont fournis."
+      verified_by: "sections Squelette AGENTS.md et Skills cibles présentes"
+    - id: AC4
+      statement: "Aucun autre fichier n'est créé ni modifié."
+      verified_by: "git status --short : seul le livrable apparaît en plus de l'état de départ"
+
+  scope:
+    allowed:
+      - "Écriture : DOC/WFLOW/TASKS/T427_WORKFLOW_AGENTS/T427-N3_CONSOLIDATION_WORKFLOW_20261205_v0.1.md (seul fichier)"
+      - "Lecture : tout le dépôt sauf PRJ_CODESYS/ et Device.export"
+    forbidden:
+      - "Toute écriture hors du livrable, en particulier AGENTS.md, CLAUDE.md, TOOLS/**, .claude/**, .agents/**, .codex/**, .dsh/**, DOC/WFLOW/TASKS.yaml, CODE/**"
+      - "git add, commit, push"
+
+  evidence_required:
+    - "Le livrable T427-N3_CONSOLIDATION_WORKFLOW_20261205_v0.1.md"
+    - "Sortie brute de git status --short en fin de travail"
+
+  alert_duty: >
+    Toute règle de sécurité machine qui disparaîtrait dans la consolidation est signalée en tête du
+    livrable. Deux autres agents (Codex, contrats T427-N1 et T427-N2) travaillent en parallèle sur
+    DOC/WFLOW et TOOLS : ne pas toucher à leurs fichiers.
+  commit_policy: >
+    Aucun commit. Étude seulement.
+
+execution_plan:
+  milestones:
+  - id: M1
+    title: 'Étude de consolidation remise'
+    done_when: 'AC1 à AC4 vérifiés, livrable remis à l exploitant'
+
+test_feedback: []
+
+status: PENDING
+
+execution:
+  executed_by: "..."
+  completed_at: "..."
+  status: PENDING
+  summary: >
+    À remplir par l'agent exécutant.
+  evidence_submitted: []
+
+validation:
+  status: PENDING
+  validated_by: "..."
+  validated_at: "..."
+  notes: >
+    Visa exploitant.

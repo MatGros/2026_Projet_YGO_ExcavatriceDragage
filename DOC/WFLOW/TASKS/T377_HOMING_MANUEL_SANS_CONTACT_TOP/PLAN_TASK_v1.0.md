@@ -2,7 +2,7 @@
 
 > **Version** : v1.0 · **Date** : 2026-11-14 · **Auteur** : CC01 (orchestrateur)
 > **Statut** : plan soumis à validation humaine — **aucune ligne de `CODE/` modifiée**
-> **Contrat** : `DOC/WFLOW/TASKS/T_TEMP (A TRIER)/CONTRACTS/T377_CONTRAT_HOMING_MANUEL_SANS_CONTACT_TOP.yaml` (2026-11-02)
+> **Contrat** : `DOC/WFLOW/TASKS/T377_HOMING_MANUEL_SANS_CONTACT_TOP/T377_CONTRAT_HOMING_MANUEL_SANS_CONTACT_TOP.yaml` (2026-11-02)
 > **Parent** : T364 (refonte homing, ✅ livrée le 2026-09-21)
 
 ---

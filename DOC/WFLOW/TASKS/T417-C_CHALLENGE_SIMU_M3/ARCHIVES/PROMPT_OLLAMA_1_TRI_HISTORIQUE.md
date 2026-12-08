@@ -292,7 +292,7 @@ Le chariot M3 depasse parfois la butee electrique a petite vitesse jusqu'au choc
 206: 
 207: ## 15. Fichiers de référence
 208: 
-209: - Fiche de suivi : `DOC/WFLOW/TROUBLESHOOTING/FICHES/TROUBLESHOOTING_T417_SimM3_Arret_20261029.md` (sections 4bis barème, 10 journal, 11 livrable partiel).
+209: - Fiche de suivi : `DOC/WFLOW/TASKS/T417_SIMULATION_M3_REALISTE/TROUBLESHOOTING_T417_SimM3_Arret_20261029.md` (sections 4bis barème, 10 journal, 11 livrable partiel).
 210: - Contrat : `DOC/WFLOW/CONTRACTS/TASK_CONTRACT_T417_SIMULATION_M3_REALISTE.yaml`.
 211: - Étude : `DOC/WFLOW/ETUDES/ETUDE_CONCEPTION_T417_SIMULATION_TRANSLATION_M3.md`.
 212: - Tâche : `DOC/WFLOW/TASKS.yaml` entrée T417 (non modifiée par ce lot).

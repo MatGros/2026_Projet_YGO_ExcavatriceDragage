@@ -108,12 +108,12 @@ Moteurs **asynchrones à ROTOR BOBINÉ**, démarrage par **cascade de résistanc
 
 | Fichier | Contenu | État |
 |---|---|---|
-| `DOC/WFLOW/PROMPTS/05_brief_recherche_moteur_treuil_benne.md` | Brief de recherche externe (sources rejetées/cibles, 7 questions, 14 formules, 4 contraintes) | ✅ |
+| `DOC/WFLOW/PROMPTS/AGENTS/05_brief_recherche_moteur_treuil_benne.md` | Brief de recherche externe (sources rejetées/cibles, 7 questions, 14 formules, 4 contraintes) | ✅ |
 | `DOC/WFLOW/CONTRACTS/REFERENCE_CALAGE_TREUIL_M1M2_v0.1.md` | **Bloc de calage** (révision 2) : structure mécanique, `i`, couples, bornes de masse, fenêtres de décrochage, limites | ✅ corrigé 2× |
 | `DOC/WFLOW/CONTRACTS/PROCEDURE_TRACE_TREUIL_CHARGE_v0.1.md` | Protocole d'enregistrement (étalonnage + 11 passes + grille de notation + sécurité) | ✅ |
 | `TOOLS/PLC_CSV_SNAPSHOT/variable_lists/trace_treuils_charge_v1.txt` | Liste de **108 variables** de trace (sans doublon) | ✅ |
 | `DOC/WFLOW/CONTRACTS/PLAN_T320_SIMBENCH_MIROIR_APPRENTISSAGE_VITESSE.md` | Plan : le sim publie une enveloppe de vitesse indexée comme la table d'apprentissage (comparaison auto sim ↔ réel) | 🟡 en attente de validation |
-| *(cette synthèse)* `DOC/WFLOW/PROMPTS/06_bilan_challenge_calage_treuil.md` | Bilan + auto-challenge + passation | ✅ |
+| *(cette synthèse)* `DOC/WFLOW/PROMPTS/AGENTS/06_bilan_challenge_calage_treuil.md` | Bilan + auto-challenge + passation | ✅ |
 
 ---
 

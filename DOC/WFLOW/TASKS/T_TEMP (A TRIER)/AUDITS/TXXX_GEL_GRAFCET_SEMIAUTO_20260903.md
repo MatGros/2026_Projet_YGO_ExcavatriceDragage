@@ -4,7 +4,7 @@
 > Même démarche + **même vocabulaire** que le homing machine (T233).
 >
 > - **Date** : 2026-09-03 · **Branche** : `backup/mes-septembre-20260902`
-> - **Contrat** : [T237](TASK_CONTRACT_T237_FB_CYCLESEMIAUTO_GEL_RENOMMAGE.yaml) · reprend [T229](../CONTRACTS/T229_CONTRAT_FB_CYCLE_STEP_CONFIG_TREUIL_UNIQUE.yaml)
+> - **Contrat** : [T237](TASK_CONTRACT_T237_FB_CYCLESEMIAUTO_GEL_RENOMMAGE.yaml) · reprend [T229](../../T229_FB_CYCLE_STEP_CONFIG/T229_CONTRAT_FB_CYCLE_STEP_CONFIG_TREUIL_UNIQUE.yaml)
 > - **Source** : `CODE/G_CYCLE/FB_Cycle.st` · `CODE/G_CYCLE/_TYPES/E_CycleStep.st`
 > - **AF** : `DOC/AF/AF_Partie-04_Mode_SemiAuto_Sequenceur_v2.3.md`
 > - **Statut** : 🟡 BROUILLON — §4 : Q1–Q12, Q14, Q15 tranchées ; ouvertes : Q8 (input benne référencée), Q13 (timeout immersion/fond). `DiveStartMin_M` (3 ou 5 m) à confirmer. Garde « bascule couplage joystick centré » = `PRG_04`.

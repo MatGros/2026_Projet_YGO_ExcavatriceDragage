@@ -1,7 +1,7 @@
 # CONTRAT DE TACHE T429 — Agent Supervisor : fiabilisation reprise, cycle des constats, IHM, plugin
 # Validation : python TOOLS/AGENT_WORKFLOW/scripts/check_task_contract.py DOC/WFLOW/TASKS/T429_AGENT_SUPERVISOR/T429_AGENT_SUPERVISOR_CONTRAT_FIABILISATION_20261109_v1.0.yaml
 # Plan complet, detaille et verifie : DOC/WFLOW/TASKS/T429_AGENT_SUPERVISOR/T429_AGENT_SUPERVISOR_PLAN_20261113_v1.0.md
-# Pilotage detaille initial (historique) : DOC/WFLOW/TASKS/T_TEMP (A TRIER)/T429_AGENT_SUPERVISOR_PLAN_REPRISE_TRANSCRIPT_ET_PLUGIN_20261108_v1.0.md
+# Pilotage detaille initial (historique) : DOC/WFLOW/TASKS/T429_AGENT_SUPERVISOR/T429_AGENT_SUPERVISOR_PLAN_REPRISE_TRANSCRIPT_ET_PLUGIN_20261108_v1.0.md
 # Demande exploitant 2026-11-09 : « ordres contractes complets et detailles, objectifs clairs, mesurables, evaluables ».
 
 contract:

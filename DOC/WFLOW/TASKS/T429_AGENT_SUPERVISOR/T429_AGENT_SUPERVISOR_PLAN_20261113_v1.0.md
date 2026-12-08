@@ -273,7 +273,7 @@ plan_project:
 # T429 — Plan complet, détaillé et vérifié
 
 > **Contrat mesurable** : `T429_AGENT_SUPERVISOR_CONTRAT_FIABILISATION_20261109_v1.0.yaml` (AC-F0 → AC-F4, AC-X, `tracking` avec preuves datées)
-> **Pilotage initial (historique)** : `DOC/WFLOW/TASKS/T_TEMP (A TRIER)/T429_AGENT_SUPERVISOR_PLAN_REPRISE_TRANSCRIPT_ET_PLUGIN_20261108_v1.0.md`
+> **Pilotage initial (historique)** : `DOC/WFLOW/TASKS/T429_AGENT_SUPERVISOR/T429_AGENT_SUPERVISOR_PLAN_REPRISE_TRANSCRIPT_ET_PLUGIN_20261108_v1.0.md`
 > **Preuves** : `DOC/WFLOW/TASKS/T429_AGENT_SUPERVISOR/PREUVES/<session>/`
 > **Acteur** : CC01 (session `T429-MMX01`, 🔒 de travail CC01 depuis le 2026-11-13) · **Criticité** C2 · **Stratégie** patch
 
@@ -525,6 +525,6 @@ git diff --check && git status --short
 | Contrat + preuves + revues A/B | `DOC/WFLOW/TASKS/T429_AGENT_SUPERVISOR/T429_AGENT_SUPERVISOR_CONTRAT_FIABILISATION_20261109_v1.0.yaml` |
 | Rapports de lot | `DOC/WFLOW/TASKS/T429_AGENT_SUPERVISOR/T429_AGENT_SUPERVISOR_RAPPORT_LOT2_CODEX_20261110_v1.0.md` · `..._DOSSIER_PREUVES_AUDIT_20261109_v1.0.md` |
 | Preuves JSON | `DOC/WFLOW/TASKS/T429_AGENT_SUPERVISOR/PREUVES/<session>/` |
-| Pilotage initial | `DOC/WFLOW/TASKS/T_TEMP (A TRIER)/T429_AGENT_SUPERVISOR_PLAN_REPRISE_TRANSCRIPT_ET_PLUGIN_20261108_v1.0.md` (à trier vers ce dossier) |
+| Pilotage initial | `DOC/WFLOW/TASKS/T429_AGENT_SUPERVISOR/T429_AGENT_SUPERVISOR_PLAN_REPRISE_TRANSCRIPT_ET_PLUGIN_20261108_v1.0.md` (à trier vers ce dossier) |
 | Usage du service | `TOOLS/AGENT_SUPERVISOR/README.md` |
 | Catalogue | `DOC/WFLOW/TASKS.yaml` (fiche T429 — 🔒 CC01, ⏳) |

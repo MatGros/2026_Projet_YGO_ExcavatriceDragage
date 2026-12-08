@@ -74,7 +74,8 @@
         ],
         "AI Premium": [
             {
-                "name": "🚀 AGY Antigravity",
+                
+                ,
                 "env": {
                     "TK_HIST": "agy"
                 },

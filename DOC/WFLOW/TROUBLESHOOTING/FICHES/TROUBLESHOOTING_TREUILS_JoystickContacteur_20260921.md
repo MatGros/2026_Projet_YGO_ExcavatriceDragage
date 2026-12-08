@@ -2,7 +2,7 @@
 
 > 📌 **Document de référence permanente** — pas une note de session. Toute ligne citée est vérifiable
 > par `Select-String` sur l'état disque ancré en §1. Cadre : `DOC/WFLOW/CONTRACTS/TASK_CONTRACT_T351_CARTOGRAPHIE_TREUILS.yaml` (AC1→AC12).
-> Lot parent : T334 (M3, `TROUBLESHOOTING_T334_M3_DeuxChemins_2026-09-20.md`) — **non modifié** par ce lot
+> Lot parent : T334 (M3, `../../TASKS/T334_AUTO_CYCLE_M3_OVERSHOOT/TROUBLESHOOTING_T334_M3_DeuxChemins_2026-09-20.md`) — **non modifié** par ce lot
 > (verrou d'écriture T334 = DSH07). Complément M3 : voir §12 (annexe livrée par DSH17).
 >
 > 🔴 **AVERTISSEMENT DE REFERENCE — à lire avant toute utilisation.** Deux fichiers cités ici
@@ -629,7 +629,7 @@ Ligne d'écriture logique : `CODE/M_MAIN/PRG_06_Outputs.st` (blob `3b7534a3acd4`
 
 ## 12. 🔗 Annexe associée
 
-➡️ `DOC/WFLOW/TROUBLESHOOTING/FICHES/TROUBLESHOOTING_T351_ANNEXE_M3_TrousT334_20260921.md`
+➡️ `DOC/WFLOW/TASKS/T351_CARTOGRAPHIE_TREUILS/TROUBLESHOOTING_T351_ANNEXE_M3_TrousT334_20260921.md`
 — **LIVRÉE** par l'acteur **DSH17** (session `task-T351-annexeM3`), **567 lignes** (549 à `01:29:49`,
 `567` à `01:33`), relue à `01:33`. **Non produite par ce lot** (missions séparées, conformément à la
 répartition imposée). **Non modifiée** par ce lot.
@@ -676,7 +676,7 @@ de `PRG_05_Translation.st`, `FB_Translation*.st` ni aucun symbole M3 (`M3_Tremie
 `EffectivePermitM3_*`, `instTranslationOutputInterlockM3` y apparaissent **0 fois**). Le seul renvoi à
 M3 est **qualitatif** (§5.1 : « cf. T334 §6.1 »), sans numéro de ligne.
 
-📌 La fiche `DOC/WFLOW/TROUBLESHOOTING/FICHES/TROUBLESHOOTING_T334_M3_DeuxChemins_2026-09-20.md`
+📌 La fiche `DOC/WFLOW/TASKS/T334_AUTO_CYCLE_M3_OVERSHOOT/TROUBLESHOOTING_T334_M3_DeuxChemins_2026-09-20.md`
 (verrou d'écriture DSH07, en vol) **n'a pas été modifiée** par ce lot : elle a servi de **gabarit de format**
 sections 4/5/6/7/8/10 uniquement. Elle est `M` dans `git status` — **modification attribuable au verrou
 DSH07, jamais à ce lot.**

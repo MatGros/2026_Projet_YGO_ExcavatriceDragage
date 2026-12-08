@@ -76,7 +76,7 @@ Une règle n'est immuable que si un mécanisme de code l'impose et qu'il est vé
 - **Qui écrit `TASKS.yaml`** : tranché par l'exploitant le 05/12 (voir §5 et §8) : l'orchestrateur actif ; les autres sur demande ou dérogation. `task-planner/SKILL.md` et `COORDINATOR.md` alignés le 05/12. **Reste à aligner** : la matrice T427 du 17/11 (« l'orchestrateur délègue, chaque coordinateur écrit sa tâche »).
 - **Suivi des demandes du client** : lieu et format du suivi non identifiés dans les sources que j'ai relues. À préciser.
 - **Ancien nom** `T000-CC10` encore présent dans la procédure de secours et la notice.
-- **Référence de tâche de TORC** : tranché le 05/12 : TORC reste hors catalogue (référence `TORC`, posée par `connect_session.py`). Le constat Superviseur `744f518c` est un défaut du service, qui alerte sur une valeur que `connect_session` pose lui-même : correction confiée à T429 par le brief `T000_ORCHESTRATION_MULTI_TACHES_BRIEF_T429_TORC_HORS_CATALOGUE_20261205_v0.1.md`.
+- **Référence de tâche de TORC** : tranché le 05/12 : TORC reste hors catalogue (référence `TORC`, posée par `connect_session.py`). Le constat Superviseur `744f518c` est un défaut du service, qui alerte sur une valeur que `connect_session` pose lui-même : correction confiée à T429 par le brief `../T429_AGENT_SUPERVISOR/T000_ORCHESTRATION_MULTI_TACHES_BRIEF_T429_TORC_HORS_CATALOGUE_20261205_v0.1.md`.
 - **Emplacement de cette fiche** : tranché le 05/12 : `DOC/WFLOW/TASKS/T000_ORCHESTRATION_MULTI_TACHES/` (dossier d'orchestration existant).
 
 ## Sources

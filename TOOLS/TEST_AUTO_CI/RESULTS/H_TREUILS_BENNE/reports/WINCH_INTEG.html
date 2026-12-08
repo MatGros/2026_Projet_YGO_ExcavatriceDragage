@@ -373,7 +373,7 @@
             <span class="badge badge-fail">FAIL</span>
         </div>
     </div>
-    <div class="exec-time">2026-11-18 15:02:21</div>
+    <div class="exec-time">2026-12-05 23:49:38</div>
     
     <details class="toc-details" open>
         <summary>📋 Sommaire (32 tests)</summary>
@@ -13224,7 +13224,7 @@ VAR
     instCauses                  : ARRAY[0..15] OF ST_FaultCause; // . [LOC] Table des causes nommées
 END_VAR
 VAR CONSTANT
-    CST_DriveResetPulseTime     : TIME := T#100ms; // . [CFG] Impulsion reset AC600
+    CST_DriveResetPulseTime     : TIME := T#500ms; // . [CFG] Impulsion reset AC600
 END_VAR
 
 // === IMPLEMENTATION ===
@@ -16313,12 +16313,6 @@ IF ((WinchM2Safety.ErrorId AND 16#0020) &lt;&gt; 16#0000) AND LocalIoValid AND (
 END_IF;
 IF TopHardStopLatched AND (AlarmCount &lt; CST_NbMaxAlarmes) THEN
     AlarmArray[AlarmCount] := &#x27;[W] Position haute deja depassee - redescendre&#x27;; AlarmCount := AlarmCount + 1;
-END_IF;
-IF WinchM1Safety.CableLimitAscent AND EncM1Valid AND (AlarmCount &lt; CST_NbMaxAlarmes) THEN
-    AlarmArray[AlarmCount] := &#x27;[W] [M1] Limite haute cable atteinte&#x27;; AlarmCount := AlarmCount + 1;
-END_IF;
-IF WinchM2Safety.CableLimitAscent AND EncM2Valid AND (AlarmCount &lt; CST_NbMaxAlarmes) THEN
-    AlarmArray[AlarmCount] := &#x27;[W] [M2] Limite haute cable atteinte&#x27;; AlarmCount := AlarmCount + 1;
 END_IF;
 IF MachineHomingSoftLimitsOff AND (AlarmCount &lt; CST_NbMaxAlarmes) THEN
     AlarmArray[AlarmCount] := &#x27;[W] HOMING: BUTEES SOFT INHIBEES - SURVEILLER&#x27;; AlarmCount := AlarmCount + 1;

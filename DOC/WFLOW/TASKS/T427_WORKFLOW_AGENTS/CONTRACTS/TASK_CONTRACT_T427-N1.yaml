@@ -1,0 +1,103 @@
+# Contrat court — nettoyage DOC/WFLOW (lot L1bis du plan T427 v2.0)
+# Destinataire : agent Codex ou Antigravity. Lire ce fichier en entier avant d'agir.
+# Contrôle : python TOOLS/AGENT_WORKFLOW/scripts/check_task_contract.py <ce fichier>
+
+contract:
+  task_id: T427-N1
+  criticality: C2
+  strategy: patch
+
+  objective: >
+    Supprimer de DOC/WFLOW/ tous les fichiers suivis par git qui ne servent plus (ils restent
+    récupérables dans l'historique git) et ranger chaque fichier utile dans le dossier de sa tâche,
+    pour que DOC/WFLOW/ ne contienne plus que des documents utiles et rangés. Aucun changement machine.
+
+  inputs:
+    - "Plan : DOC/WFLOW/TASKS/T427_WORKFLOW_AGENTS/T427_WORKFLOW_AGENTS_PLAN_20261205_v2.0.md (§ L1bis)"
+    - "Inventaire de départ (brouillon) : DOC/WFLOW/TASKS/T427_WORKFLOW_AGENTS/T427_INVENTAIRE_NETTOYAGE_DOC_WFLOW_20261205_v0.1.md"
+    - "Statut des tâches : DOC/WFLOW/TASKS.yaml (lecture seule ; ne jamais le modifier)"
+
+  rules:
+    - "R1 Fichier lié uniquement à des tâches terminées, abandonnées ou absentes du catalogue -> SUPPRIMER, sauf document de référence transverse encore utile -> A_VERIFIER."
+    - "R2 Fichier lié à une tâche ouverte (à faire, en cours, en pause) -> GARDER, déplacé dans DOC/WFLOW/TASKS/<ID>_<SUJET>/."
+    - "R3 Plusieurs versions d'un même document -> garder la plus haute, SUPPRIMER les autres."
+    - "R4 Messages « à coller », prompts ponctuels, brouillons, journaux de session -> SUPPRIMER si la tâche n'est pas ouverte."
+    - "R5 Registres, relevés et CSV de mise en service (DOC/WFLOW/MISE_EN_SERVICE/) -> A_VERIFIER, jamais supprimés sans visa exploitant."
+    - "R6 Fichier non suivi par git -> jamais supprimé, seulement listé."
+    - "R7 Doute -> A_VERIFIER avec la raison. Ne rien deviner."
+
+  acceptance:
+    - id: AC1
+      statement: "L'inventaire v0.2 couvre 100 % des fichiers suivis sous DOC/WFLOW/, avec une décision et une raison par fichier, recalculée sur le TASKS.yaml du jour."
+      verified_by: "nombre de lignes de l'inventaire v0.2 == git ls-files DOC/WFLOW | wc -l ; 0 ligne sans décision"
+    - id: AC2
+      statement: "Aucune modification avant le visa écrit de l'exploitant sur l'inventaire v0.2 (phase 1 = liste seulement)."
+      verified_by: "git status --short vide sous DOC/WFLOW/ à la remise de la phase 1, hors inventaire v0.2"
+    - id: AC3
+      statement: "Après visa, seuls les fichiers SUPPRIMER validés sont supprimés (git rm) et seuls les GARDER sont déplacés (git mv) ; les A_VERIFIER sont intacts."
+      verified_by: "git diff --cached --name-status : uniquement D et R, chaque chemin présent dans l'inventaire v0.2 avec la décision correspondante"
+    - id: AC4
+      statement: "Le dossier DOC/WFLOW/TASKS/T_TEMP (A TRIER)/ n'existe plus ou ne contient que des A_VERIFIER."
+      verified_by: "git ls-files 'DOC/WFLOW/TASKS/T_TEMP (A TRIER)' | wc -l == nombre de A_VERIFIER de ce dossier"
+    - id: AC5
+      statement: "Aucun nouveau lien cassé : le nombre d'erreurs G340 ne dépasse pas la référence du 2026-12-05 (553) ; les liens qui pointaient vers un fichier déplacé sont mis à jour dans DOC/."
+      verified_by: "python TOOLS/AGENT_WORKFLOW/scripts/G340_check_doc_links.py -> erreurs <= 553, avant/après joints"
+    - id: AC6
+      statement: "Les champs contrat de TASKS.yaml qui pointent vers un fichier déplacé ou vers 'T_TEMP (A TRIIER)' sont listés (ancien chemin -> nouveau) pour l'orchestrateur, sans modifier TASKS.yaml."
+      verified_by: "fichier DOC/WFLOW/TASKS/T427_WORKFLOW_AGENTS/T427-N1_CHEMINS_CONTRATS_A_METTRE_A_JOUR.md présent"
+    - id: AC7
+      statement: "Aucun fichier hors périmètre n'est modifié et aucun fichier non suivi n'est supprimé."
+      verified_by: "git diff --name-only HEAD : uniquement des chemins sous DOC/ ; git ls-files --others identique avant/après"
+
+  scope:
+    allowed:
+      - "DOC/WFLOW/** (sauf exclusions ci-dessous)"
+      - "DOC/AF/**, DOC/STDS/**, DOC/README.md : uniquement la mise à jour de liens vers des fichiers déplacés"
+    forbidden:
+      - "CODE/**"
+      - "PRJ_CODESYS/**"
+      - "DOC/WFLOW/TASKS.yaml"
+      - "TOOLS/**"
+      - ".claude/**, .codex/**, .agents/**, .dsh/**"
+      - "AGENTS.md, CLAUDE.md"
+
+  evidence_required:
+    - "Inventaire v0.2 (phase 1) et visa exploitant"
+    - "Sortie brute git diff --cached --name-status (phase 2)"
+    - "Sorties brutes G340 avant et après"
+    - "Liste des chemins de contrat à mettre à jour (AC6)"
+
+  alert_duty: >
+    Tout doute, fichier suspect (secret, donnée MES, preuve de sécurité) ou conflit avec un autre
+    agent est signalé immédiatement à l'exploitant, sans élargir le périmètre.
+  commit_policy: >
+    Aucun commit sans accord explicite de l'exploitant. Après accord : un commit
+    "chore(doc): nettoyage DOC/WFLOW T427-N1" ; jamais de push.
+
+execution_plan:
+  milestones:
+  - id: M1
+    title: 'Phase 1 — inventaire v0.2 recalculé, aucune modification'
+    done_when: 'AC1 et AC2 vérifiés, inventaire remis à l exploitant'
+  - id: M2
+    title: 'Phase 2 — application après visa'
+    done_when: 'AC3 à AC7 vérifiés, preuves jointes, en attente de validation exploitant'
+
+test_feedback: []
+
+status: PENDING
+
+execution:
+  executed_by: "..."
+  completed_at: "..."
+  status: PENDING
+  summary: >
+    À remplir par l'agent exécutant.
+  evidence_submitted: []
+
+validation:
+  status: PENDING
+  validated_by: "..."
+  validated_at: "..."
+  notes: >
+    Visa exploitant.
