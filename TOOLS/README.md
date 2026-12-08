@@ -12,14 +12,12 @@ TOOLS/
 │   ├── docs/                      # Policies (SAFETY, WORKFLOW, TOKEN, DOC_WRITING, ...)
 │   ├── templates/                 # Templates ST & DOC
 │   └── prompts/                   # Prompts agents
-├── CMD_PATH_VIEWER/               # Visualiseur des chaînes de commande dans le code (T353)
 ├── COMPILER_ST2C_STruCpp/         # Compilation ST → C++17 & tests unitaires boîte noire (STruCpp)
 ├── CONVERTER_ST2XML_PLCopenXML/   # Convertisseur ST → PLCopenXML (autonome)
 │   ├── generator/                 # Code Python du générateur
 │   ├── scripts/                   # Scripts CLI modulaires (st_to_pou, build_bundle)
 │   ├── tests/                     # Tests Pytest unitaires, intégration, golden files (393 tests)
 │   └── docs/                      # Spécifications format PLCopenXML CODESYS
-├── GRAFCET_GENERATOR/             # Visualiseur interactif des séquenceurs / GRAFCET
 ├── LINTER_ST/                     # Linter ST CODESYS 3.5 (STruCpp vendoré, 100% encapsulé)
 │   ├── lint.py                    # Orchestrateur : deps → conversion → compile → diagnostics JSON
 │   ├── resolve_deps.py            # Résolveur de dépendances (types/FB) autonome
