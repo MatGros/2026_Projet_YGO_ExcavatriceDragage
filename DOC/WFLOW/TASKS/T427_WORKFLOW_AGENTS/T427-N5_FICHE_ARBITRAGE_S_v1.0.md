@@ -128,3 +128,20 @@
 Sources consultées le 8 décembre 2026 à 14 h 53–14 h 56, heure de Paris. `AGENTS.md`, `subagent_preamble.md`, les trois matrices N5, les passages cités des documents de mise en service et de troubleshooting, `DOC/VERSION_HISTORY.md`, l’historique Git et le ST au commit `3ab2e958`. La référence v0.7.49 couvre le ST. L’état actuel des réglages persistants et le câblage terrain restent hors de cette vérification.
 
 **Bilan — 68 écarts S d’origine · 4 reclassés A/B (3 A, 1 B) · 15 cartes couvrant 64 écarts · IDs non traités : aucun.**
+---
+
+## Décisions exploitant — 2026-12-08 (recueillies par CC01)
+
+- **S-05 · Mémoires effacées par bypass → AF.** « Un bypass ne doit pas effacer un défaut. C'est un fait. »
+  Les bypass sont forcés par l'exploitant pour la mise en service, et non utilisés en exploitation. L'AF reste inchangée
+  sur ce point ; le comportement du code (`BypassGlobal` efface les mémoires des treuils et de M3) est un **défaut à corriger**
+  dans une tâche code ultérieure (avec un garde-fou, règle `fix:` + `guard:`).
+- **S-13 · Acquittement des défauts → CODE (acceptable).** Une tentative de Reset alors que la cause est présente est
+  normale : le défaut retombe. Vérifié pour le frein M3 : après le front de Reset, `instCauses[0].Active := BrakeTimeoutCause
+  OR NOT BrakeTimeoutAck` maintient le défaut actif tant que la cause persiste (`FB_TranslationOutputInterlock.st:110-115`).
+  Exception rappelée par l'exploitant : un défaut qui escalade en arrêt d'urgence interdit toute nouvelle tentative, sauf
+  bypass actif (bypass à désactiver).
+- **S-01 à S-04, S-06 à S-12, S-14, S-15 → hors AF.** Sujets en cours d'étude sur la machine réelle et en simulation.
+  Ils n'entrent pas dans l'AF, qui ne décrit que le comportement validé et testé. Ils restent suivis dans les dossiers des
+  tâches concernées (T417, T417-C, T377…).
+- **Règle générale (contrat N5 amendé) :** l'AF ne contient que ce qui a été validé et testé sur machine.

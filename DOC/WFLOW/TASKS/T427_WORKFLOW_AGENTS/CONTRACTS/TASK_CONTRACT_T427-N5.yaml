@@ -8,9 +8,10 @@ contract:
   strategy: patch
 
   objective: >
-    Faire de l'analyse fonctionnelle DOC/AF le reflet exact du programme mis en service
-    (CODE/ au commit 3ab2e958, programme v0.7.49_MES_FinDeJournee_20261118), pour qu'elle
-    redevienne le cahier des charges de référence des évolutions suivantes.
+    Faire de l'analyse fonctionnelle DOC/AF le reflet du comportement VALIDÉ ET TESTÉ du programme
+    mis en service (CODE/ au commit 3ab2e958, programme v0.7.49_MES_FinDeJournee_20261118), pour
+    qu'elle redevienne le cahier des charges de référence des évolutions suivantes. Ce qui est en
+    cours d'étude ou non validé sur machine n'entre pas dans l'AF (décision exploitant 2026-12-08).
 
   acceptance:
     - id: AC1
@@ -29,9 +30,11 @@ contract:
       verified_by: "Colonne catégorie de la matrice remplie à 100 % ; décompte par catégorie en tête de matrice"
     - id: AC3
       statement: >
-        Après GO exploitant par partie, les écarts A et B retenus sont reportés dans l'AF :
-        version incrémentée (_vX.Y -> _vX.Y+1), section 'Suivi historique' complétée selon
-        GUIDE_EDITION_AF, aucune exigence C ou S supprimée sans décision exploitant tracée.
+        Après GO exploitant par partie, seuls les écarts A et B dont le comportement est validé et
+        testé (preuve de mise en service citée) sont reportés dans l'AF : version incrémentée
+        (_vX.Y -> _vX.Y+1), section 'Suivi historique' complétée selon GUIDE_EDITION_AF. Les sujets
+        S en cours d'étude (fiche T427-N5_FICHE_ARBITRAGE_S_v1.0.md, décisions 2026-12-08) ne sont
+        PAS écrits dans l'AF ; aucune exigence C ou S supprimée sans décision exploitant tracée.
       verified_by: "git diff de la partie ; grep de chaque ID d'exigence C/S de la matrice dans la nouvelle version"
     - id: AC4
       statement: >
