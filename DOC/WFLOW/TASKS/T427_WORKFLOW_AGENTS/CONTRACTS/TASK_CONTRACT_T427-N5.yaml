@@ -114,9 +114,9 @@ tracking:
     - "Fin de mise en service enregistrée : MES_FIN_20260923 (main 03abbbbf) ; journaux de novembre sous DOC/WFLOW/MISE_EN_SERVICE/"
     - "Ordre de lecture : CODE_QUALITY_STANDARDS, NAMING_CONVENTION, AF-03, AF-02, puis la partie concernée ; GUIDE_EDITION_AF pour la forme"
   current_question: "Où l'AF diverge-t-elle du programme en service, et quels écarts touchent la sécurité ?"
-  established: []
-  unknowns:
-    - "Confirmation exploitant que le commit 3ab2e958 est bien le programme chargé sur l'automate (sinon fournir le bon commit)"
+  established:
+    - "2026-12-08 — Exploitant confirme : le commit 3ab2e958 (v0.7.49_MES_FinDeJournee_20261118) est le programme chargé sur l'automate. Référence de M1."
+  unknowns: []
   next_action: "M0 : confirmation de la version de référence, GO exploitant"
   budget:
     total: 10
