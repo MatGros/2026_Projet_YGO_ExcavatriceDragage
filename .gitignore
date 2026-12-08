@@ -68,6 +68,7 @@ PRJ_CODESYS/PROJ_Full_ImportExport/*
 .vscode/*
 !.vscode/settings.json
 !.vscode/sessions.json
+!.vscode/tasks.json
 .claude/
 !.claude/
 .claude/*

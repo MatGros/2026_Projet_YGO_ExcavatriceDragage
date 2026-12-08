@@ -11,6 +11,10 @@ L’extension VS Code **Terminals Manager** est le mécanisme recommandé pour o
 
 Extension : `fabiospampinato.vscode-terminals`
 
+## État de TOOLS
+
+Dans VS Code, exécuter **Tasks: Run Task → État de TOOLS**. Le périmètre, la commande terminal et les options sont documentés dans [`TOOLS/README.md`](../README.md). Les responsabilités détaillées restent dans le README propre à chaque outil.
+
 ## Task Manager au demarrage
 
 La session Terminal Keeper `AI` ouvre aussi un terminal `Task Manager` au demarrage de VS Code.

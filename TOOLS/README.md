@@ -1,42 +1,27 @@
 # TOOLS — Outils du projet
 
-Outils du projet : gates et workflow agents, conversion/compilation ST, CI, visualiseurs et
-services locaux (inventaire aligné sur le disque le 2026-12-08) :
-
-```text
-TOOLS/
-├── AGENT_SUPERVISOR/              # Superviseur de session agents (service 8082) — EN PAUSE (T429)
-├── AGENT_WORKFLOW/                # Orchestration agents, gates, policies, skills
-│   ├── scripts/                   # Gates Python (structure, style, bundle, compile, pre-edit)
-│   ├── skills/                    # Skills (codesys-change, codesys-review, ...)
-│   ├── docs/                      # Policies (SAFETY, WORKFLOW, TOKEN, DOC_WRITING, ...)
-│   ├── templates/                 # Templates ST & DOC
-│   └── prompts/                   # Prompts agents
-├── CMD_PATH_VIEWER/               # Visualiseur des chaînes de commande dans le code (T353)
-├── GRAFCET_GENERATOR/             # Vue animée du cycle Auto (GRAFCET FB_CycleSemiAuto)
-├── COMPILER_ST2C_STruCpp/         # Compilation ST → C++17 & tests unitaires boîte noire (STruCpp)
-├── CONVERTER_ST2XML_PLCopenXML/   # Convertisseur ST → PLCopenXML (autonome)
-│   ├── generator/                 # Code Python du générateur
-│   ├── scripts/                   # Scripts CLI modulaires (st_to_pou, build_bundle)
-│   ├── tests/                     # Tests Pytest unitaires, intégration, golden files (393 tests)
-│   └── docs/                      # Spécifications format PLCopenXML CODESYS
-├── LINTER_ST/                     # Linter ST CODESYS 3.5 (STruCpp vendoré, 100% encapsulé)
-│   ├── lint.py                    # Orchestrateur : deps → conversion → compile → diagnostics JSON
-│   ├── resolve_deps.py            # Résolveur de dépendances (types/FB) autonome
-│   └── bin/win32-x64/             # strucpp.exe vendoré (copie propre)
-├── OMNIDIAG/                      # Base alarmes/messages + viewer (servi par le Task Manager /omnidiag)
-├── PLC_CSV_SNAPSHOT/              # Capture & snapshot CSV des variables réelles CODESYS
-│   ├── codesys_console/           # Scripts exécutés dans la console CODESYS
-│   ├── variable_lists/            # Listes de variables à acquérir
-│   └── RESULTS/                   # Snapshots et acquisitions horodatées
-├── PROJECT_WORKSPACE/             # Environnement & terminaux VS Code
-├── SAMPLES_XML_CODESYS/           # Échantillons XML réels de référence CODESYS (24 fichiers)
-├── TASK_MANAGER/                  # IHM et API du catalogue TASKS.yaml (port 8081)
-├── TEST_AUTO_CI/                  # Suites de validation & intégration continue
-└── TWINBENCH/                     # POC jumeau électromécanique 2D — EN PAUSE (T304)
-```
+L’inventaire et les désignations des outils sont disponibles dans le rapport **État de TOOLS**.
 
 ## 🚀 Utilisation rapide
+
+### [Audit local des outils](audit_tools.py)
+
+Depuis VS Code, lancer la tâche **État de TOOLS**. Depuis un terminal à la racine du dépôt :
+
+```powershell
+python -B TOOLS/audit_tools.py
+python -B TOOLS/audit_tools.py --markdown
+python -B TOOLS/audit_tools.py --json
+python -B TOOLS/audit_tools.py --versions
+```
+
+Le rapport présente d’abord les actions proposées, puis les fiches des dossiers et des scripts à la racine de `TOOLS/`. Les volumes additionnent les tailles des fichiers présents, suivis par Git ou locaux non ignorés. Les fichiers suivis manquants sont comptés séparément.
+
+Les liens locaux des README et les chemins statiques du runner fournissent des preuves de référence. **À vérifier** invite à confirmer les usages manuels, dynamiques ou externes. Le nettoyage reste soumis à la décision de l’exploitant. L’audit se déroule en lecture seule.
+
+- `0` — Aucune action **Corriger**.
+- `1` — Au moins une action **Corriger**.
+- `2` — Audit interrompu ou arguments invalides.
 
 ### 1️⃣ Valider le code (avant de terminer une tâche)
 
