@@ -13,6 +13,7 @@ TOOLS/
 │   ├── templates/                 # Templates ST & DOC
 │   └── prompts/                   # Prompts agents
 ├── CMD_PATH_VIEWER/               # Visualiseur des chaînes de commande dans le code (T353)
+├── GRAFCET_GENERATOR/             # Vue animée du cycle Auto (GRAFCET FB_CycleSemiAuto)
 ├── COMPILER_ST2C_STruCpp/         # Compilation ST → C++17 & tests unitaires boîte noire (STruCpp)
 ├── CONVERTER_ST2XML_PLCopenXML/   # Convertisseur ST → PLCopenXML (autonome)
 │   ├── generator/                 # Code Python du générateur
