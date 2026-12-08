@@ -59,7 +59,6 @@ excavatrice-dragage/
 │   ├── AGENT_WORKFLOW/         # Scripts de gates (G100..G483), skills, hooks
 │   ├── COMPILER_ST2C_STruCpp/  # Compilateur ST → C++17 pour tests unitaires hors automate
 │   ├── CONVERTER_ST2XML_PLCopenXML/ # Génération du bundle PLCopenXML depuis CODE/*.st
-│   ├── LANCEURS/               # Scripts batch .bat exécutables
 │   ├── LINTER_ST/              # Linter syntaxique & typage strict IEC 61131-3
 │   ├── PLC_CSV_SNAPSHOT/       # Capture & snapshots CSV temps réel CODESYS
 │   ├── TASK_MANAGER/           # Visualiseur & serveur web TASKS.yaml

@@ -15,13 +15,10 @@ def test_all_executable_shortcuts_target_the_canonical_runner() -> None:
     for batch in domain_batches:
         assert r"scripts\run_tests.py" in batch.read_text(encoding="utf-8")
 
-    launchers = [
-        *sorted((ROOT / "TOOLS/LANCEURS").glob("GRP*.bat")),
-        ROOT / "TOOLS/LANCEURS/LANCER_TESTS_AVEC_RAPPORTS.bat",
-        ROOT / "TOOLS/LANCEURS/LANCER_TESTS_RAPIDE_SANS_RAPPORTS.bat",
-    ]
-    for batch in launchers:
-        assert r"TOOLS\TEST_AUTO_CI\scripts\run_tests.py" in batch.read_text(encoding="utf-8")
+    # TOOLS/LANCEURS retiré le 2026-12-08 : les raccourcis Windows restants sont ceux de TEST_AUTO_CI.
+    assert not (ROOT / "TOOLS/LANCEURS").exists()
+    for batch in (test_auto_ci / "run_all_tests.bat", test_auto_ci / "run_fb.bat"):
+        assert r"scripts\run_tests.py" in batch.read_text(encoding="utf-8")
 
     for shortcut in (test_auto_ci / "RESULTS").rglob("run.py"):
         assert '"scripts" / "run_tests.py"' in shortcut.read_text(encoding="utf-8")

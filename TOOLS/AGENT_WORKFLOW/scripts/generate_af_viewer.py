@@ -412,8 +412,7 @@ Page 100&nbsp;% hors-ligne : aucune requete reseau, aucune ecriture, aucun expor
 <div class="cmdline"><code data-cmd="1">python TOOLS/AGENT_WORKFLOW/scripts/check_fb_cartouche_sync.py</code><button type="button" class="copybtn" data-copy="1">copier</button></div>
 <div class="cmdline"><code data-cmd="2">python TOOLS/AGENT_WORKFLOW/scripts/extract_functions_matrix.py</code><button type="button" class="copybtn" data-copy="2">copier</button></div>
 <div class="cmdline"><code data-cmd="3">python TOOLS/AGENT_WORKFLOW/scripts/generate_af_viewer.py</code><button type="button" class="copybtn" data-copy="3">copier</button></div>
-<div class="cmdline"><button type="button" class="copybtn" id="copy-all">copier tout</button>
-<span class="small">ou double-clic sur <code>TOOLS/LANCEURS/GENERER_AF_VIEWER.bat</code></span></div>
+<div class="cmdline"><button type="button" class="copybtn" id="copy-all">copier tout</button></div>
 </div>
 
 <details class="sec"><summary>1 &middot; Fonctions par AF <span class="count" id="c-fn"></span></summary>
