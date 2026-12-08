@@ -367,6 +367,11 @@ le rappelle à chaque push (informatif, non bloquant).
 git config core.hooksPath TOOLS/AGENT_WORKFLOW/hooks
 ```
 
+🌐 **Git HTTPS sous proxy Antigravity (Windows)** : si une commande HTTPS (`fetch`, `pull`, `push`, `clone`, `ls-remote`, `submodule`) échoue avec `schannel: SEC_E_UNTRUSTED_ROOT` et que `GIT_SSL_CAINFO` est défini, forcer OpenSSL **ponctuellement** via `-c` (ne jamais configurer `--global`/`--local` : `ca-bundle.crt` est absent sur ce poste) :
+```powershell
+git -c http.sslbackend=openssl fetch
+```
+
 ---
 
 ### 📡 Échanges entre sessions (T427, 2026-11-15)
