@@ -5,8 +5,7 @@ Interface locale de consultation et d'edition de `DOC/WFLOW/TASKS.yaml`.
 ## Demarrage
 
 - Dans VS Code : la session Terminal Keeper `AI` ouvre le terminal `Task Manager` au demarrage.
-- Manuellement : lancer `LANCER_TASK_MANAGER.bat` a la racine du projet, ou
-  `TOOLS/TASK_MANAGER/LANCER_TASK_MANAGER.bat`.
+- Manuellement : lancer `TOOLS/TASK_MANAGER/LANCER_TASK_MANAGER.bat`.
 - Le serveur affiche l'adresse cliquable dans la console : `http://127.0.0.1:8081/TASK_VIEWER.html`.
   Le navigateur ne s'ouvre plus automatiquement (pour eviter de voler le focus au demarrage de VS Code
   ou de Terminal Keeper). L'utilisateur peut ouvrir l'interface a tout moment via Ctrl+Clic sur le lien.
