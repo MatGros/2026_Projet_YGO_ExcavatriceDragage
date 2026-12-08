@@ -1,7 +1,3 @@
-# Temporary & local scripts
-pi-agent-duration-notify.ts
-%TEMP%/
-
 # Backups generes par inject.py
 PRJ/*.bak
 *.bak
@@ -31,27 +27,17 @@ __pycache__/
 # Claude Code local settings
 .claude/settings.local.json
 
-# Documentation archivée — versions périmées, NE PAS prendre en compte pour le projet
-ARCHIVES/Doc/
-ARCHIVES/Prj_codesys/
-
-.pytest_cache/
 # Projets CODESYS : binaires lourds et propres a la machine -> hors depot.
 # On exclut le CONTENU (/*) et non le dossier lui-meme, sinon git refuse d'y
 # redescendre et les exceptions ci-dessous seraient sans effet.
 PRJ_CODESYS/*
-# Exception : l'export du programme reel est VERSIONNE — il sert de reference
-# pour comparer CODE/ au programme reellement charge dans l'automate.
+# Exception : Device.export reste versionne, mais n'est JAMAIS une reference (AGENTS.md) :
+# toujours le considerer comme perime ; demander un export frais avant toute lecture.
 !PRJ_CODESYS/PROJ_Full_ImportExport/
 PRJ_CODESYS/PROJ_Full_ImportExport/*
 !PRJ_CODESYS/PROJ_Full_ImportExport/Device.export
 
-# Workspace launcher artifacts
-launch_workspace.bat
-launch_workspace.ps1
-
-# WSL / Tmuxinator / Tests
-.tmuxinator/
+# Caches de tests
 .pytest_cache/
 .pytest-run/
 
@@ -103,22 +89,11 @@ package-lock.json
 node_modules/
 
 
-# Artefacts de sous-agents Pi (transcripts regenerables, ~26 Mo)
-# 2026-08-05 : anciens artefacts archives (93 Mo) — le gate de routage ne scanne plus
-# que les artefacts vivants .pi-subagents/artifacts/.
-.pi-subagents/artifacts*/
-
 # Zones locales AUTORISEES uniquement. Les scratchs a la racine (/.tmp_*/, /.dsh_tmp,
 # /tmp/, /.tmpsandbox/, /scratch/ et CODE_XML.freshness/) sont volontairement NON ignores :
 # ils doivent rester visibles dans git status puis etre refuses par le gate d'hygiene T279.
 /TOOLS/AGENT_WORKFLOW/.tmp/
 /TOOLS/AGENT_WORKFLOW/status/
-
-# Snapshot fige (reference fonctionnelle v0.5.25_DepartSoirEssai 2026-08-07) - ne plus modifier
-CODE_v0.5.25_20260807/
-
-# Snapshot fige (etat avant regression preset codeurs, commit c2f82d2 2026-08-03) - reference historique
-CODE_2026-08-03_avant_ee4d08b/
 
 # Etat local et transitoire du Task Manager (verrous inter-agents).
 /DOC/WFLOW/TASK_LOCKS.json
