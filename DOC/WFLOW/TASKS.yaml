@@ -35,7 +35,7 @@ tasks:
   bloque_par: []
 - id: T432
   parent_id: ''
-  statut: ⬜
+  statut: ❌
   criticite: C2
   domaine: ''
   agent: —
@@ -52,8 +52,10 @@ tasks:
   - 'AC4 : les adaptateurs délèguent à workflow_state.py et aux fiches de rôle canoniques sans recopier les procédures.'
   - 'AC5 : vérifier séparément DSH et Ollama, consigner version, commande et preuve, sans annoncer de support non observé.'
   contrat: DOC/WFLOW/TASKS/T432/CONTRACTS/TASK_CONTRACT_T432_COMMANDS_MULTI_CLI.yaml
-  date: '2026-11-16T01:04:48'
+  date: '2026-12-08T13:53:50'
   bloque_par: []
+  cloture_note: Annulée — Nettoyage projet 2026-12-08 (session CC01, ordre exploitant). Structure agents/commandes CLI reprise
+    plus tard via le cahier des charges workflow.
 - id: T417-F
   parent_id: T417-C
   statut: ⬜
@@ -107,11 +109,11 @@ tasks:
   bloque_par: []
 - id: T417-C
   parent_id: T417
-  statut: ⏳
+  statut: ⏸️
   criticite: C2
   domaine: SIMULATION / SIMBENCH / TRANSLATION M3
   agent: AGY02
-  date: '2026-11-15T22:30:54+01:00'
+  date: '2026-12-08T13:53:50'
   titre: Challenge & diagnostic simulation M3 (depassement butee petite vitesse)
   contexte: 'Phase 1 lecture seule + audit reel M3 (PRG_05/PRG_06/FB_Translation + L_SIMULATION). Dossier: DOC/WFLOW/TASKS/T417-C_CHALLENGE_SIMU_M3.
     Contrat: DOC/WFLOW/CONTRACTS/TASK_CONTRACT_T417-C.yaml.'
@@ -124,13 +126,15 @@ tasks:
   - Produire le dossier de validation (patch + guard) ou basculer C3/C4 si code production touche
   bloque_par: []
   contrat: DOC/WFLOW/TASKS/T417-C_CHALLENGE_SIMU_M3/CONTRACTS/TASK_CONTRACT_T417-C.yaml
+  condition_reprise: Mise en pause — Nettoyage projet 2026-12-08 (session CC01, ordre exploitant). Session AGY02 inactive
+    depuis 2026-11-15 ; parent T417 déjà en pause.
 - id: T431
   parent_id: T429
-  statut: ⬜
+  statut: ❌
   criticite: C2
   domaine: OUTILLAGE / AGENT_SUPERVISOR
   agent: —
-  date: '2026-11-12T07:11:39+01:00'
+  date: '2026-12-08T13:53:50'
   titre: 'Agent Supervisor : audits spécialistes asynchrones, mémoire sourcée et couverture visible'
   contexte: Complément de T429 explicitement confirmé par utilisateur le 2026-11-12. Cadrage documentaire autorisé; aucune
     réalisation produit autorisée.
@@ -148,13 +152,15 @@ tasks:
     contrat, plan J0-J7, critères et suivi; aucun contrat YAML séparé. Plan en attente de validation humaine, réalisation
     produit non démarrée.'
   bloque_par: []
+  cloture_note: Annulée — Nettoyage projet 2026-12-08 (session CC01, ordre exploitant). Superviseur gelé (T429) ; à reconsidérer
+    dans le futur cahier des charges workflow.
 - id: T430
   parent_id: ''
-  statut: ⏳
+  statut: ⏸️
   criticite: C2
   domaine: DOC / WFLOW / OUTILLAGE
   agent: CDX04
-  date: '2026-11-16T00:06:01'
+  date: '2026-12-08T13:53:50'
   titre: Organisation documentaire — terminer la migration des versions, chemins et consommateurs
   contexte: Reprise demandee par exploitant le 2026-11-10 apres revue des renommages AUDITS/CONTRACTS/REVIEWS/TESTS. Integrite394
     fichiers confirmee ; migration des references incomplete. Challenge expert avant implementation realise. Lot distinct
@@ -184,13 +190,15 @@ tasks:
     REPRISE demandée par l’exploitant le 2026-11-15. Plan mis à jour ; vérifications R1 et analyse indépendante R2-R4 à réaliser
     sur l’état courant. T428 reste hors de T430 ; son état documentaire sera vérifié avant d’attribuer des changements.'
   bloque_par: []
+  condition_reprise: Mise en pause — Nettoyage projet 2026-12-08 (session CC01, ordre exploitant). Session CDX04 inactive
+    depuis 2026-11-16 ; liens morts partiellement traités par le nettoyage T427.
 - id: T429
   parent_id: ''
-  statut: ⏳
+  statut: ⏸️
   criticite: C2
   domaine: OUTILLAGE / AGENT_SUPERVISOR / PLUGIN VS CODE
   agent: CC01
-  date: '2026-11-13T14:58:01+01:00'
+  date: '2026-12-08T13:53:50'
   titre: 'Agent Supervisor : fiabiliser reprise, cycle des alertes, IHM et plugin sur parcours reels'
   contexte: 'Campagne de fiabilisation du Supervisor lancee le 2026-11-08, jusqu ici suivie sans ID formel. Document unique
     de pilotage (plan, decisions, preuves, limites) : DOC/WFLOW/ETUDES/PLAN_AGENT_SUPERVISOR_REPRISE_TRANSCRIPT_ET_PLUGIN.md
@@ -253,12 +261,8 @@ tasks:
     + DOC/WFLOW/TASKS/T429_AGENT_SUPERVISOR/T429_AGENT_SUPERVISOR_CONTRAT_FIABILISATION_20261109_v1.0.yaml (contrat mesurable
     AC-F0 a AC-F4, AC-X)
   bloque_par: ''
-  work_lock:
-    actor: CC01
-    token: DhFsDsuet8HqBuqIJFwSozcES5zjq0Ug
-    acquired_at: '2026-11-13T13:57:52+00:00'
-  edit_flag: null
-  revision: adbb6bd00e30700d6d7bae947e538d0907791bb9fe5d7889b464ca1a3ee6566c
+  condition_reprise: Gelée — Nettoyage projet 2026-12-08 (session CC01, ordre exploitant). Superviseur en pause, conservation
+    sous sa forme actuelle non décidée. Verrou CC01 du 2026-11-13 périmé retiré. Reprise sur décision exploitant.
 - id: T428
   parent_id: ''
   statut: ⏸️

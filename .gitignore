@@ -16,6 +16,10 @@ PRJ/*.bak
 *.tmp
 CODE_XML.tmp/
 
+# Miroir un-fichier-par-objet regenere par generate_codesys_bundle.py (CODE_XML/<DOSSIER>/*.xml).
+# Seuls CODE_XML/CODE_Bundle.xml et CODE_XML/CODE_DiffBundle.xml sont versionnes (nettoyage 2026-12-08).
+/CODE_XML/*/
+
 # Python
 venv/
 env/
