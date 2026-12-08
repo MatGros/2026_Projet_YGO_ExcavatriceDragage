@@ -1,0 +1,172 @@
+# CONTRAT DE TACHE T427-N5 — Réaligner l'analyse fonctionnelle sur le code en service
+# Validation : python TOOLS/AGENT_WORKFLOW/scripts/check_task_contract.py DOC/WFLOW/TASKS/T427_WORKFLOW_AGENTS/CONTRACTS/TASK_CONTRACT_T427-N5.yaml
+# Rédigé le 2026-12-08 par CC01 (orchestrateur du nettoyage), sur demande de l'exploitant.
+
+contract:
+  task_id: T427-N5
+  criticality: C3                        # spécification d'une machine réelle, fonctions de sécurité incluses
+  strategy: patch
+
+  objective: >
+    Faire de l'analyse fonctionnelle DOC/AF le reflet exact du programme mis en service
+    (CODE/ au commit 3ab2e958, programme v0.7.49_MES_FinDeJournee_20261118), pour qu'elle
+    redevienne le cahier des charges de référence des évolutions suivantes.
+
+  acceptance:
+    - id: AC1
+      statement: >
+        Pour chaque partie AF_Partie-01 à -14, une matrice d'écarts AF ↔ code liste chaque
+        exigence ou comportement divergent, avec : ID d'exigence AF (ou 'absent de l'AF'),
+        ancre AF fichier:ligne, ancre code CODE/<dossier>/<objet>.st:ligne, description factuelle de l'écart.
+      verified_by: "Fichier DOC/WFLOW/TASKS/T427_WORKFLOW_AGENTS/T427-N5_MATRICE_ECARTS_v1.0.md ; échantillon de 10 écarts revérifié par l'orchestrateur (grep sur CODE/ et DOC/AF/)"
+    - id: AC2
+      statement: >
+        Chaque écart est classé dans exactement une catégorie : A = AF périmée, code fait foi ;
+        B = code absent de l'AF, à documenter ; C = exigence AF non implémentée ;
+        S = écart touchant une fonction de sécurité (AU, PowerCutOff, Enable/SafeStop, Reset,
+        redémarrage après défaut, butées, homing) — toujours soumis à l'exploitant, jamais corrigé
+        d'office.
+      verified_by: "Colonne catégorie de la matrice remplie à 100 % ; décompte par catégorie en tête de matrice"
+    - id: AC3
+      statement: >
+        Après GO exploitant par partie, les écarts A et B retenus sont reportés dans l'AF :
+        version incrémentée (_vX.Y -> _vX.Y+1), section 'Suivi historique' complétée selon
+        GUIDE_EDITION_AF, aucune exigence C ou S supprimée sans décision exploitant tracée.
+      verified_by: "git diff de la partie ; grep de chaque ID d'exigence C/S de la matrice dans la nouvelle version"
+    - id: AC4
+      statement: >
+        Toute variable, FB ou PRG cité dans l'AF mise à jour existe dans CODE/ avec le même nom
+        et la même interface (VAR_INPUT/VAR_OUTPUT/VAR_IN_OUT).
+      verified_by: "Pour chaque identifiant cité : git grep -n '<identifiant>' -- CODE/ ; liste jointe au rapport de partie"
+    - id: AC5
+      statement: "Aucun nouveau lien mort et les liens vers les AF renommées sont à jour."
+      verified_by: "python TOOLS/AGENT_WORKFLOW/scripts/G340_check_doc_links.py --fix puis sans option : erreurs après <= avant (référence 2026-12-08 après nettoyage : 1296)"
+
+  scope:
+    allowed:
+      - DOC/AF/**
+      - DOC/WFLOW/TASKS/T427_WORKFLOW_AGENTS/T427-N5_*
+    forbidden:
+      - CODE/**                          # lecture seule : le code fait foi, on ne le modifie pas
+      - CODE_XML/**
+      - PRJ_CODESYS/**                   # Device.export jamais utilisé comme référence
+      - DOC/STDS/**                      # sous-lot T427-N4 en parallèle
+      - DOC/README.md
+      - DOC/VERSION_HISTORY.md
+      - TOOLS/**
+      - AGENTS.md
+      - CLAUDE.md
+      - .claude/**
+      - .agents/**
+      - .dsh/**
+      - .codex/**
+      - DOC/WFLOW/TASKS.yaml
+      - DOC/WFLOW/TASKS_ORCHESTRATOR.yaml
+
+  conservation:
+    must_survive:
+      - "Toute exigence de sécurité de l'AF, même non implémentée : elle reste visible, marquée 'non implémentée au commit 3ab2e958' (catégorie C ou S)"
+      - "Les identifiants d'exigences existants (F09.08, TC-P09-070, etc.) : ne pas renuméroter, ne pas réutiliser"
+      - "Les sources métier citées (traces MES, essais terrain) dans les sections historiques"
+    dropped_on_purpose: []               # à remplir uniquement après décision exploitant tracée
+
+  evidence_required:
+    - ecarts_matrix                      # T427-N5_MATRICE_ECARTS_v1.0.md
+    - code_identifier_check              # AC4
+    - g340_before_after
+    - git_diff_stat
+
+  models_allowed:
+    - "Codex (CDX) — lecture seule pour M1"
+    - "Antigravity (AGY) — forcer le mode lecture seule pour M1"
+
+  alert_duty: >
+    Un comportement du code qui paraît dangereux ou contraire aux principes non négociables
+    (AGENTS.md) n'est JAMAIS inscrit dans l'AF comme spécification : il est classé S et remonté
+    immédiatement à l'exploitant. Une contradiction avec un standard est consignée dans
+    T427-N5_SIGNALEMENTS_T427-N4.md, pas corrigée dans DOC/STDS. Signaler n'est pas élargir le périmètre.
+
+
+execution_plan:
+  milestones:
+    - id: M0
+      title: "Contrat validé, version de référence confirmée"
+      done_when: "check_task_contract.py PASS ; rattaché à T427 (pas d'entrée catalogue propre) ; exploitant confirme que 3ab2e958 / v0.7.49 est le programme en service"
+    - id: M1
+      title: "Matrice d'écarts en lecture seule, toutes parties"
+      done_when: "T427-N5_MATRICE_ECARTS_v1.0.md remise (AC1, AC2) ; git status sans modification hors dossier T427-N5"
+    - id: M2
+      title: "Arbitrage exploitant, partie par partie"
+      done_when: "Chaque écart marqué RETENU / REJETÉ / REPORTÉ ; écarts S traités par décision explicite"
+    - id: M3
+      title: "Mise à jour des AF, une partie par lot"
+      done_when: "Par partie : AC3, AC4, AC5 vérifiés et diff remis à l'orchestrateur ; aucun commit par l'exécutant"
+
+test_feedback: []
+
+status: PENDING
+
+tracking:
+  user_need: "Que l'analyse fonctionnelle reflète le code mis en service et redevienne un cahier des charges exploitable"
+  useful_history:
+    - "Point de départ : revue T427-N2 (DOC/WFLOW/TASKS/T427_WORKFLOW_AGENTS/T427-N2_REVUE_AF_STDS_20261205_v0.1.md), constats C01, C02 (butées et permits M3), C04, C05 (versions multiples Homing / Sim_Joystick), C06 à C10 (fiches et renvois absents) ; ne pas refaire l'inventaire déjà fait"
+    - "Dernier commit CODE/ : 3ab2e958 (2026-11-22) feat(m3) forçage frein M3 en MAINT_N2 — programme v0.7.49_MES_FinDeJournee_20261118"
+    - "Fin de mise en service enregistrée : MES_FIN_20260923 (main 03abbbbf) ; journaux de novembre sous DOC/WFLOW/MISE_EN_SERVICE/"
+    - "Ordre de lecture : CODE_QUALITY_STANDARDS, NAMING_CONVENTION, AF-03, AF-02, puis la partie concernée ; GUIDE_EDITION_AF pour la forme"
+  current_question: "Où l'AF diverge-t-elle du programme en service, et quels écarts touchent la sécurité ?"
+  established: []
+  unknowns:
+    - "Confirmation exploitant que le commit 3ab2e958 est bien le programme chargé sur l'automate (sinon fournir le bon commit)"
+  next_action: "M0 : confirmation de la version de référence, GO exploitant"
+  budget:
+    total: 10
+    used: 0
+    parallel_max: 3
+    log: []
+  owners:
+    accountable: "HUM"
+    executor: "CDX ou AGY (à désigner par l'exploitant)"
+    control_maintainer: "CC01"
+  delegation:
+    required_workflows:
+      - "TOOLS/AGENT_WORKFLOW/prompts/subagent_preamble.md en tête de mission"
+      - "DOC/STDS/GUIDES/GUIDE_EDITION_AF_v1.0.md pour toute écriture dans DOC/AF"
+    permissions:
+      - "Lecture de tout le dépôt (CODE/ compris)"
+      - "Écriture limitée à scope.allowed, à partir de M3 seulement, partie par partie"
+    forbidden_actions:
+      - "toute écriture dans CODE/ ou PRJ_CODESYS/"
+      - "lecture de Device.export comme référence"
+      - "commit, push, git add -A, git stash, git reset, git checkout ."
+      - "suppression d'une exigence C ou S sans décision exploitant"
+    measurable_deliverables:
+      - "T427-N5_MATRICE_ECARTS_v1.0.md"
+      - "une version incrémentée par partie AF modifiée, avec diff"
+    alert_conditions:
+      - "écart de catégorie S"
+      - "commit de référence contesté ou code modifié depuis 3ab2e958"
+      - "besoin de modifier un fichier hors périmètre"
+    self_review:
+      - "chaque écart a une ancre AF et une ancre code"
+      - "aucune exigence C/S perdue (grep des IDs)"
+  stagnation:
+    threshold: 3
+    justification: ""
+    consecutive_uninformative: 0
+    blind_reviews: []
+  experiments: []
+
+execution:
+  executed_by: "..."
+  completed_at: "..."
+  status: PENDING
+  summary: >
+    À remplir par l'exécutant.
+  evidence_submitted: []
+
+validation:
+  status: PENDING
+  validated_by: "..."
+  validated_at: "..."
+  notes: >
+    À remplir par l'orchestrateur après lecture du diff réel.

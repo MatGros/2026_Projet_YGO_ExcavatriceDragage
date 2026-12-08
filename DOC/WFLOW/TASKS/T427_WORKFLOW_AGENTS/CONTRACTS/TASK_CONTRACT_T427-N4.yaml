@@ -1,0 +1,167 @@
+# CONTRAT DE TACHE T427-N4 — Cohérence documentation projet et standards
+# Validation : python TOOLS/AGENT_WORKFLOW/scripts/check_task_contract.py DOC/WFLOW/TASKS/T427_WORKFLOW_AGENTS/CONTRACTS/TASK_CONTRACT_T427-N4.yaml
+# Rédigé le 2026-12-08 par CC01 (orchestrateur du nettoyage), sur demande de l'exploitant.
+
+contract:
+  task_id: T427-N4
+  criticality: C2
+  strategy: patch
+
+  objective: >
+    Rendre la documentation projet et les standards (DOC/STDS, guides, README, VERSION_HISTORY)
+    cohérents entre eux et avec le code actuel, sans doublon ni contradiction, pour qu'un agent
+    ou un humain sache sans ambiguïté quelle règle s'applique avant d'écrire du code ST.
+
+  acceptance:
+    - id: AC1
+      statement: >
+        Un rapport d'audit liste chaque doublon, contradiction et règle périmée entre les documents
+        du périmètre, avec pour chacun : fichier:ligne des deux côtés, citation courte, gravité
+        (BLOQUANT / MAJEUR / MINEUR) et résolution proposée.
+      verified_by: "Lecture du fichier DOC/WFLOW/TASKS/T427_WORKFLOW_AGENTS/T427-N4_RAPPORT_AUDIT_v1.0.md ; chaque constat porte deux ancres fichier:ligne vérifiables par grep"
+    - id: AC2
+      statement: >
+        Chaque règle de NAMING_CONVENTION et CODE_QUALITY_STANDARDS citée comme contradictoire ou
+        périmée est confrontée au code CODE/*.st : le rapport indique si le code la respecte
+        (avec exemple fichier:ligne) ou la viole majoritairement.
+      verified_by: "Section 'Confrontation au code' du rapport ; échantillon de 5 constats revérifié par l'orchestrateur avec grep sur CODE/"
+    - id: AC3
+      statement: >
+        Après GO exploitant sur le rapport, les corrections retenues sont appliquées dans le seul
+        périmètre autorisé ; aucune règle n'est supprimée sans être listée dans conservation.dropped_on_purpose.
+      verified_by: "git diff --stat limité aux chemins scope.allowed ; relecture du diff par l'orchestrateur"
+    - id: AC4
+      statement: >
+        VERSION_HISTORY.md comporte les jalons de novembre 2026 jusqu'au programme
+        v0.7.49_MES_FinDeJournee_20261118 (commit 3ab2e958), au format une ligne par jalon.
+      verified_by: "grep -n 'v0.7.49' DOC/VERSION_HISTORY.md ; git log --format='%h %s' -- CODE/ pour la liste source"
+    - id: AC5
+      statement: "Aucun nouveau lien mort n'est introduit dans DOC/ par les corrections."
+      verified_by: "python TOOLS/AGENT_WORKFLOW/scripts/G340_check_doc_links.py avant/après : nombre d'erreurs après <= avant (référence 2026-12-08 après nettoyage : 1296)"
+
+  scope:
+    allowed:
+      - DOC/STDS/**
+      - DOC/README.md
+      - DOC/VERSION_HISTORY.md
+      - DOC/DIA/**
+      - DOC/WFLOW/TEMPLATE/**
+      - DOC/WFLOW/TASKS/T427_WORKFLOW_AGENTS/T427-N4_*
+    forbidden:
+      - DOC/AF/**                        # sous-lot T427-N5 en parallèle : signaler, ne pas éditer
+      - CODE/**
+      - CODE_XML/**
+      - PRJ_CODESYS/**
+      - TOOLS/**                         # chantier outillage CC01 en parallèle
+      - AGENTS.md
+      - CLAUDE.md
+      - .claude/**
+      - .agents/**
+      - .dsh/**
+      - .codex/**
+      - DOC/WFLOW/TASKS.yaml
+      - DOC/WFLOW/TASKS_ORCHESTRATOR.yaml
+
+  conservation:
+    must_survive:
+      - "Toute règle de sécurité machine (Reset sur front, Enable > SafeStop > StartStop, AU physique + PowerCutOff, pas de redémarrage auto après défaut)"
+      - "Les identifiants de règles existants (NC-xxx, etc.) : ne pas renuméroter"
+      - "Les liens entrants vers les fichiers du périmètre (vérifier avec git grep avant tout renommage)"
+    dropped_on_purpose: []               # à remplir uniquement après décision exploitant tracée
+
+  evidence_required:
+    - audit_report                       # T427-N4_RAPPORT_AUDIT_v1.0.md
+    - g340_before_after                  # sortie brute G340 avant/après
+    - git_diff_stat                      # périmètre respecté
+
+  models_allowed:
+    - "Antigravity (AGY) — forcer le mode lecture seule pour M1"
+    - "Codex (CDX) — lecture seule par défaut pour M1"
+
+  alert_duty: >
+    Toute contradiction entre un standard et l'analyse fonctionnelle (DOC/AF) est consignée dans
+    DOC/WFLOW/TASKS/T427_WORKFLOW_AGENTS/T427-N4_SIGNALEMENTS_T427-N5.md pour la tâche T427-N5,
+    jamais corrigée dans DOC/AF. Tout écart touchant la sécurité machine est remonté
+    immédiatement à l'exploitant. Signaler n'est pas élargir le périmètre.
+
+
+execution_plan:
+  milestones:
+    - id: M0
+      title: "Contrat validé et GO exploitant"
+      done_when: "check_task_contract.py PASS ; rattaché à T427 (pas d'entrée catalogue propre) ; GO exploitant tracé"
+    - id: M1
+      title: "Audit en lecture seule"
+      done_when: "T427-N4_RAPPORT_AUDIT_v1.0.md remis (AC1, AC2) ; git status ne montre aucune modification hors dossier T427-N4"
+    - id: M2
+      title: "Arbitrage exploitant"
+      done_when: "Chaque constat marqué RETENU / REJETÉ / REPORTÉ par l'exploitant dans le rapport"
+    - id: M3
+      title: "Corrections retenues appliquées"
+      done_when: "AC3, AC4, AC5 vérifiés ; diff remis à l'orchestrateur ; aucun commit par l'exécutant"
+
+test_feedback: []
+
+status: PENDING
+
+tracking:
+  user_need: "Documentation et standards nets, sans doublon ni contradiction, avant de repartir sur le code"
+  useful_history:
+    - "Point de départ : revue T427-N2 (DOC/WFLOW/TASKS/T427_WORKFLOW_AGENTS/T427-N2_REVUE_AF_STDS_20261205_v0.1.md), constats C03 (Reset/RETURN dans CODE_QUALITY_STANDARDS) et versions multiples STDS ; ne pas refaire l'inventaire déjà fait"
+    - "Absorbe le reste de T430 (organisation documentaire : versions, chemins, consommateurs) pour le périmètre DOC/STDS, README, VERSION_HISTORY"
+    - "Nettoyage T427 (2026-12-05) : liens morts hors inventaires 461 -> 235 ; total G340 2026-12-08 = 1148"
+    - "DOC/STDS/AUDIT_STRUCTS_MAPPING_20260827.md est un audit daté rangé parmi les standards"
+    - "VERSION_HISTORY.md s'arrête au 2026-10-29 alors que le code a évolué jusqu'au 2026-11-22"
+  current_question: "Quels documents du périmètre se contredisent ou sont périmés par rapport au code ?"
+  established: []
+  unknowns: []
+  next_action: "M0 : GO exploitant"
+  budget:
+    total: 10
+    used: 0
+    parallel_max: 3
+    log: []
+  owners:
+    accountable: "HUM"
+    executor: "AGY ou CDX (à désigner par l'exploitant)"
+    control_maintainer: "CC01"
+  delegation:
+    required_workflows:
+      - "TOOLS/AGENT_WORKFLOW/prompts/subagent_preamble.md en tête de mission"
+    permissions:
+      - "Lecture de tout le dépôt"
+      - "Écriture limitée à scope.allowed, à partir de M3 seulement"
+    forbidden_actions:
+      - "commit, push, git add -A, git stash, git reset, git checkout ."
+      - "suppression ou déplacement de fichier sans GO exploitant"
+      - "écriture dans TASKS.yaml ou les verrous"
+    measurable_deliverables:
+      - "T427-N4_RAPPORT_AUDIT_v1.0.md"
+      - "diff des corrections retenues"
+    alert_conditions:
+      - "contradiction touchant une règle de sécurité machine"
+      - "besoin de modifier un fichier hors périmètre"
+    self_review:
+      - "chaque constat a deux ancres fichier:ligne"
+      - "G340 avant/après joint"
+  stagnation:
+    threshold: 3
+    justification: ""
+    consecutive_uninformative: 0
+    blind_reviews: []
+  experiments: []
+
+execution:
+  executed_by: "..."
+  completed_at: "..."
+  status: PENDING
+  summary: >
+    À remplir par l'exécutant.
+  evidence_submitted: []
+
+validation:
+  status: PENDING
+  validated_by: "..."
+  validated_at: "..."
+  notes: >
+    À remplir par l'orchestrateur après lecture du diff réel.
